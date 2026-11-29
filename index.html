@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#171225; --bg2:#211a35; --card:#26203d; --border:#3d3460;
-    --text:#f4f0ff; --muted:#a89bd1;
-    --gold:#f2b705; --gold-dim:rgba(242,183,5,.18);
+    --bg:#0d1424; --bg2:#141d33; --card:#182139; --border:#2b3a5c;
+    --text:#eef3ff; --muted:#93a4c8;
+    --gold:#2dd4bf; --gold-dim:rgba(45,212,191,.16); --akc2:#818cf8; --pobjeda:#fbbf24;
     --ok:#34d399; --half:#fbbf24; --bad:#f87171;
   }
   * { box-sizing:border-box; }
@@ -21,6 +21,71 @@
     background-image:radial-gradient(circle at 15% 0%, var(--bg2), var(--bg) 60%);
   }
   .wrap { max-width:1500px; width:96%; margin:0 auto; }
+  /* ===== NASTAVNIK: POČETNI EKRAN ===== */
+  .ps { --pa:var(--gold); --pb:var(--akc2); min-height:calc(100vh - 56px); max-width:1100px; margin:0 auto; display:flex; flex-direction:column; justify-content:center; gap:3vh; text-align:center; }
+  .ps-kicker { font-weight:800; letter-spacing:.28em; text-transform:uppercase; font-size:clamp(.8rem,1.4vw,1rem); color:var(--pa); }
+  .ps-naslov { margin:1vh 0 2vh; font-size:clamp(2.4rem,7vw,5rem); line-height:1.02; background:linear-gradient(90deg,var(--pa),var(--pb)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .ps-chips { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .ps-chip { background:var(--card); border:1px solid var(--border); border-radius:999px; padding:1vh 1.6vw; font-weight:600; font-size:clamp(.95rem,1.7vw,1.2rem); min-width:max-content; }
+  .ps-chip b { color:var(--pa); }
+  .ps-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:2vw; text-align:left; }
+  .ps-kartica { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:3vh 1.8vw; box-shadow:0 10px 28px rgba(0,0,0,.22); }
+  .ps-kartica h3 { margin:0 0 1.8vh; font-size:.9rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .ps-ekipe { display:grid; grid-template-columns:1fr 1fr; gap:1vh 1vw; }
+  .ps-ekipa { display:flex; align-items:center; gap:10px; padding:1.1vh 1vw; border-radius:12px; background:var(--bg2); border:1px solid var(--border); opacity:.5; font-weight:700; }
+  .ps-ekipa.on { opacity:1; border-color:var(--pa); }
+  .ps-ekipa i { width:16px; height:16px; border-radius:50%; display:inline-block; flex:none; box-shadow:0 0 0 2px var(--card); }
+  .ps-ekipa span { flex:1; }
+  .ps-ekipa em { font-style:normal; color:var(--pa); font-weight:900; }
+  .ps-step { display:flex; align-items:center; justify-content:center; gap:16px; }
+  .ps-kvadrat { width:clamp(48px,6vh,60px); height:clamp(48px,6vh,60px); border-radius:14px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:1.8rem; font-weight:800; cursor:pointer; }
+  .ps-kvadrat:hover { border-color:var(--pa); color:var(--pa); }
+  .ps-sek { display:flex; flex-direction:column; align-items:center; }
+  .ps-sek input { width:5.2ch; text-align:center; font-size:clamp(2.4rem,5vw,3.6rem); font-weight:900; background:transparent; border:none; color:var(--text); font-family:inherit; -moz-appearance:textfield; }
+  .ps-sek input::-webkit-outer-spin-button, .ps-sek input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .ps-sek input:focus { outline:none; border-bottom:2px solid var(--pa); }
+  .ps-sek small { color:var(--muted); font-weight:700; }
+  .ps-presets { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:1.6vh; }
+  .ps-preset { padding:.8vh 14px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted); font-weight:700; cursor:pointer; font-family:inherit; }
+  .ps-preset.on, .ps-preset:hover { border-color:var(--pa); color:var(--pa); }
+  .ps-link { display:block; text-align:center; padding:1.6vh 1vw; border-radius:14px; border:1px dashed var(--pb); color:var(--pb); font-weight:800; text-decoration:none; font-size:clamp(1rem,1.7vw,1.2rem); }
+  .ps-link:hover { background:rgba(129,140,248,.12); }
+  .ps-start { align-self:center; width:min(100%,520px); padding:2.2vh 2vw; border:none; border-radius:18px; cursor:pointer; font-family:inherit; font-weight:900; font-size:clamp(1.3rem,2.6vw,1.9rem); color:#0b1220; background:linear-gradient(90deg,var(--pa),var(--pb)); box-shadow:0 12px 30px rgba(45,212,191,.28); transition:transform .12s; }
+  .ps-start:hover:not(:disabled) { transform:translateY(-2px); }
+  .ps-start:disabled { opacity:.4; cursor:not-allowed; }
+  .ps-donje { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .ps-sek-btn { padding:1.2vh 1.4vw; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--muted); font-weight:700; font-family:inherit; cursor:pointer; font-size:1rem; }
+  .ps-sek-btn:hover { color:var(--text); border-color:var(--pa); }
+  [data-tema="svijetla"] .ps-start { color:#fff; box-shadow:0 12px 30px rgba(13,148,136,.25); }
+  /* ===== ZAJEDNIČKI STIL KARTICA (nova paleta) ===== */
+  .btn { border-radius:12px; }
+  .pitanje { border-radius:22px; border-top:5px solid var(--gold); }
+  .odgred { border-radius:14px; }
+  .ek-panel { border-radius:22px; }
+  .ek-dolje .ek-panel { border-top:4px solid var(--gold); }
+  .ek-ekipa, .ek-rang { border-radius:14px; }
+  @media (max-width:800px){ .ps-grid { grid-template-columns:1fr; } .ps-ekipe { grid-template-columns:1fr 1fr; } }
+  /* ===== NASLOVNA STRANICA ===== */
+  body.rola-naslovna { padding:0; }
+  .nas { min-height:100vh; padding:3.5vh 4vw; display:grid; grid-template-rows:auto 1fr auto; gap:3vh; box-sizing:border-box; }
+  .nas-gore { text-align:center; }
+  .nas-gore h1 { margin:0 0 1.2vh; font-size:clamp(2.4rem,6.5vw,4.8rem); }
+  .nas-meta { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+  .nas-meta span { background:var(--gold-dim); color:var(--gold-ink); border:1px solid var(--gold); border-radius:999px; padding:.7vh 1.6vw; font-weight:800; font-size:clamp(1rem,2vw,1.5rem); }
+  .nas-srednje { display:grid; grid-template-columns:1.4fr 1fr; gap:3vw; min-height:0; }
+  .nas-kartica { background:var(--card); border:1px solid var(--border); border-radius:24px; padding:3vh 2.4vw; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,.3); }
+  .nas-kartica h2 { margin:0; color:var(--text); font-size:clamp(1.6rem,3vw,2.4rem); }
+  .nas-kartica p { margin:0; color:var(--muted); font-weight:700; font-size:clamp(1rem,1.8vw,1.4rem); }
+  .nas-qr { background:#fff; padding:1.6vh; border-radius:20px; display:flex; }
+  .nas-qr img { width:min(46vh,34vw); height:min(46vh,34vw); min-width:200px; min-height:200px; display:block; }
+  .nas-kartica input { font-size:clamp(1.4rem,2.6vw,2rem); text-align:center; letter-spacing:.4em; padding:1.6vh 1vw; width:min(100%,320px); border-radius:12px; border:2px solid var(--border); background:var(--bg2); color:var(--text); box-sizing:border-box; }
+  .nas-kartica input:focus { outline:none; border-color:var(--gold); }
+  .nas-kartica .btn { margin:0; font-size:clamp(1.1rem,2vw,1.5rem); padding:1.6vh 2.4vw; width:min(100%,320px); }
+  #pinGreska { color:var(--bad-ink); font-weight:800; min-height:1.4em; }
+  .nas-dno { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; padding-top:2vh; border-top:2px solid var(--border); color:var(--muted); font-weight:700; }
+  .nas-dno .btn { margin:0; text-decoration:none; display:inline-block; }
+  .nas-mali { color:var(--muted); font-size:.95rem; }
+  @media (max-width:800px){ .nas-srednje { grid-template-columns:1fr; } .nas-qr img { width:min(70vw,40vh); height:min(70vw,40vh); } }
   h1 { font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(2.2rem,5vw,3.6rem); margin:0 0 24px; letter-spacing:-.5px; }
   h2 { font-family:'Inter',sans-serif; font-weight:700; font-size:clamp(1.8rem,4vw,2.8rem); margin:0; color:var(--muted); }
   .pitanje-slika { display:block; max-width:100%; max-height:min(55vh,420px); margin:14px auto; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.35); object-fit:contain; }
@@ -30,14 +95,19 @@
     font-family:'Inter',sans-serif; font-weight:700; font-size:clamp(1.9rem,3.8vw,3.1rem); line-height:1.35;
     margin:20px 0 24px; box-shadow:0 12px 30px rgba(0,0,0,.35); text-align:center;
   }
-  .timer { font-family:'Inter',sans-serif; font-size:clamp(3.5rem,9vw,6rem); font-weight:900; color:var(--gold-ink); margin-bottom:22px; text-align:center; }
+  .timer { font-family:'Inter',sans-serif; font-size:clamp(3.5rem,9vw,6rem); font-weight:900; color:var(--gold-ink); margin:0 auto 22px; text-align:center; width:max-content; max-width:100%; padding:.12em .55em; border:4px solid var(--gold); border-radius:22px; background:var(--card); font-variant-numeric:tabular-nums; box-shadow:0 0 0 6px var(--gold-dim); }
+  .timer.kraj { border-color:#fb923c; color:#fb923c; box-shadow:0 0 0 6px rgba(251,146,60,.2); }
+  .timer.hitno { border-color:var(--bad); color:var(--bad); box-shadow:0 0 0 6px rgba(248,113,113,.2); animation:pulsT 1s infinite; }
+  @keyframes pulsT { 50% { transform:scale(1.04); } }
   .btn {
     padding:14px 24px; border:none; border-radius:10px; background:var(--card); border:1px solid var(--border);
     color:var(--text); font-family:'Inter',sans-serif; font-weight:700; font-size:1.05rem; cursor:pointer; margin:4px 4px 4px 0;
     transition:transform .1s ease;
   }
   .btn:hover:not(:disabled) { transform:translateY(-1px); border-color:var(--gold); }
-  .btn.primary { background:var(--gold); color:#171225; border-color:var(--gold); }
+  .btn.primary { background:linear-gradient(90deg,var(--gold),var(--akc2)); color:#0b1220; border-color:transparent; }
+  [data-tema="svijetla"] .btn.primary { color:#fff; }
+  h1 { text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; background:linear-gradient(90deg,var(--gold),var(--akc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .btn.danger { background:transparent; color:var(--bad-ink); border-color:var(--bad); }
   .btn.success { background:var(--ok); color:#0b2f22; border-color:var(--ok); }
   .btn:disabled { opacity:.35; cursor:default; }
@@ -67,22 +137,19 @@
   .oznaka-krug { background:#0891b2; color:#fff; padding:8px 20px; border-radius:24px; font-weight:800; font-size:clamp(0.95rem,3vw,1.15rem); font-family:'Inter',sans-serif; white-space:nowrap; }
   .oznaka-pitanje { background:#7c3aed; color:#fff; padding:8px 20px; border-radius:24px; font-weight:800; font-size:clamp(0.95rem,3vw,1.15rem); font-family:'Inter',sans-serif; white-space:nowrap; }
   .oznaka-krug.veliko, .oznaka-pitanje.veliko { font-size:clamp(1.3rem,4.5vw,1.75rem); padding:10px 26px; }
-  .oznaka-tip { background:var(--gold); color:#171225; padding:8px 20px; border-radius:24px; font-weight:800; font-size:clamp(0.95rem,3vw,1.15rem); font-family:'Inter',sans-serif; white-space:nowrap; }
+  .oznaka-tip { background:var(--gold); color:#0b1220; padding:8px 20px; border-radius:24px; font-weight:800; font-size:clamp(0.95rem,3vw,1.15rem); font-family:'Inter',sans-serif; white-space:nowrap; }
   .rangred { padding:18px 24px; border-radius:12px; margin-bottom:10px; font-size:1.3rem; font-weight:700; display:flex; align-items:center; gap:14px; font-family:'Inter',sans-serif; box-shadow:0 8px 18px rgba(0,0,0,.3); }
   .rangred.mojtim { outline:4px solid var(--gold); }
   .mjesto { font-weight:900; width:36px; }
   details.odgovor-ref { margin-bottom:18px; color:var(--muted); font-size:1.05rem; }
   details.odgovor-ref summary { cursor:pointer; }
-  #projBar { position:fixed; right:16px; bottom:16px; z-index:30; }
-  #projBar summary { list-style:none; cursor:pointer; margin:0; padding:10px 16px; font-size:.95rem; }
-  #projBar summary::-webkit-details-marker { display:none; }
-  #projBar .projLinks { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
-  #projBar .projLinks .btn { margin:0; text-decoration:none; text-align:center; font-size:.9rem; padding:9px 14px; }
+  #projBar { position:fixed; right:16px; bottom:16px; z-index:30; width:44px; height:44px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; text-decoration:none; border-radius:50%; background:var(--bg2); border:1px solid var(--border); opacity:.75; }
+  #projBar:hover { opacity:1; }
   body.ekran #projBar { display:none; }
+  #ekKontrole { position:fixed; left:1.5vw; top:1.5vh; z-index:40; display:flex; gap:8px; opacity:0; pointer-events:none; transition:opacity .25s; }
+  #ekKontrole.vidi { opacity:1; pointer-events:auto; }
+  #ekKontrole .btn { margin:0; padding:8px 14px; font-size:1rem; }
   #zvukInfo { position:fixed; left:1.5vw; bottom:1.5vh; z-index:40; padding:.8vh 1.2vw; border-radius:999px; background:var(--bg2); color:var(--muted); border:1px solid var(--border); font-size:max(1.6vh,13px); display:none; }
-  #projBar .projCtl { display:flex; gap:8px; align-items:center; justify-content:center; margin-bottom:8px; }
-  #projBar .projCtl .btn { margin:0; padding:8px 12px; font-size:.9rem; }
-  #projBar .projCtl span { font-size:.85rem; color:var(--muted); }
   #fsBtn, #resetBtnGlobal { position:fixed; top:16px; z-index:10; width:44px; height:44px; padding:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; border-radius:50%; }
   #fsBtn { right:16px; }
   #resetBtnGlobal { right:68px; }
@@ -99,8 +166,13 @@
   .ek-slika { max-height:40vh; max-width:100%; border-radius:14px; object-fit:contain; align-self:center; }
   .ek-start { display:flex; align-items:center; justify-content:center; gap:3vw; text-align:left; }
   .ek-start img { height:50vh; background:#fff; padding:1.5vh; border-radius:16px; }
-  .ek-timer { font-size:calc(min(14vw,26vh) * var(--f,1)); font-weight:900; line-height:1; text-align:center; color:var(--gold-ink); font-variant-numeric:tabular-nums; }
-  .ek-timer.mutan { color:var(--muted); }
+  .ek-timer { display:flex; flex-direction:column; align-items:center; gap:1.6vh; align-self:center; padding:2vh 3.4vw 2.4vh; border:.7vh solid var(--gold); border-radius:3.4vh; background:var(--card); box-shadow:0 0 0 .7vh var(--gold-dim), 0 1.6vh 4vh rgba(0,0,0,.3); font-size:calc(min(11vw,21vh) * var(--f,1)); font-weight:900; line-height:1; letter-spacing:.02em; text-align:center; color:var(--gold-ink); font-variant-numeric:tabular-nums; }
+  .ek-timer.mutan { color:var(--muted); border-color:var(--border); box-shadow:0 1.6vh 4vh rgba(0,0,0,.2); }
+  .ek-timer.kraj { color:#fb923c; border-color:#fb923c; box-shadow:0 0 0 .7vh rgba(251,146,60,.2), 0 1.6vh 4vh rgba(0,0,0,.3); }
+  .ek-timer.hitno { color:var(--bad-ink); border-color:var(--bad); box-shadow:0 0 0 .7vh rgba(248,113,113,.22), 0 1.6vh 4vh rgba(0,0,0,.3); animation:pulsT 1s infinite; }
+  .ek-tbar { width:100%; height:1.5vh; border-radius:99px; background:var(--bg2); overflow:hidden; }
+  .ek-tbar i { display:block; height:100%; width:100%; background:currentColor; border-radius:99px; transition:width 1s linear; }
+  .ek-sredina .ek-timer { font-size:calc(min(8vw,15vh) * var(--f,1)); }
   .ek-lista { display:grid; gap:1.2vh; align-content:start; }
   .ek-ekipa { display:flex; align-items:center; gap:1vw; padding:1.1vh 1.2vw; border-radius:12px; background:var(--bg2); border-left:.9vw solid var(--border); font-size:calc(min(2.4vw,4.4vh) * var(--f,1)); }
   .ek-ekipa .ime { font-weight:800; }
@@ -123,7 +195,7 @@
   .ek-sve .ek-tacan { font-size:calc(min(2.2vw,4.2vh) * var(--f,1)); }
   .ek-sve .ek-slika { max-height:16vh; }
   .ek-sve .ek-start img { height:20vh; }
-  .ek-sve .ek-timer { font-size:calc(min(8vw,15vh) * var(--f,1)); }
+  .ek-sve .ek-timer { font-size:calc(min(6.5vw,12vh) * var(--f,1)); padding:1.4vh 2.6vw 1.6vh; }
   .ek-sve .ek-naslov { font-size:calc(min(1.4vw,2.6vh) * var(--f,1)); }
   .ek-sve .ek-ekipa { font-size:calc(min(1.7vw,3.1vh) * var(--f,1)); padding:.8vh 1vw; }
   .ek-sve .ek-rang { font-size:calc(min(2vw,3.8vh) * var(--f,1)); padding:.9vh 1.2vw; }
@@ -142,9 +214,9 @@
   :root { --gold-ink:var(--gold); --ok-ink:var(--ok); --half-ink:var(--half); --bad-ink:var(--bad); color-scheme:dark; }
   :root[data-tema="svijetla"] {
     color-scheme:light;
-    --bg:#f4f1fb; --bg2:#e9e3f7; --card:#ffffff; --border:#cdc3e6;
-    --text:#1c1630; --muted:#5b5280;
-    --gold-dim:rgba(242,183,5,.25); --gold-ink:#8a5f00;
+    --bg:#eef5f8; --bg2:#dfecf2; --card:#ffffff; --border:#c3d6df;
+    --text:#10202c; --muted:#4a6272;
+    --gold:#0d9488; --akc2:#4f46e5; --gold-dim:rgba(13,148,136,.14); --gold-ink:#0f766e;
     --ok-ink:#087a55; --half-ink:#8a5f00; --bad-ink:#b91c1c;
   }
   [data-tema="svijetla"] .btn.danger { border-color:#b91c1c; }
@@ -163,15 +235,15 @@
   body.ekran.kontrole #undoBtn { opacity:1; pointer-events:auto; }
   .ocj.pred { outline:2px dashed var(--gold); outline-offset:1px; }
   .ek-rang.skriveno { background:transparent; border:3px dashed var(--border); color:var(--muted); justify-content:center; }
-  .ek-rang.bubanj { background:transparent; border:3px dashed var(--gold); color:var(--gold-ink); justify-content:center; animation:puls .5s infinite alternate; }
+  .ek-rang.bubanj { background:transparent; border:3px dashed var(--pobjeda); color:var(--pobjeda); justify-content:center; animation:puls .5s infinite alternate; }
   .ek-rang.novo { animation:uleti .8s cubic-bezier(.2,1.5,.4,1); }
-  .ek-rang.pobjednik { box-shadow:0 0 0 .5vh var(--gold), 0 0 5vh var(--gold); transform:scale(1.03); font-size:1.25em; }
+  .ek-rang.pobjednik { box-shadow:0 0 0 .5vh var(--pobjeda), 0 0 5vh var(--pobjeda); transform:scale(1.03); font-size:1.25em; }
   @keyframes uleti { from { transform:translateY(-6vh) scale(.6); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes puls { from { opacity:.4; } to { opacity:1; } }
   .konfeta { position:fixed; top:-3vh; width:1.2vh; height:2vh; z-index:50; pointer-events:none; animation:pad linear forwards; }
   @keyframes pad { to { transform:translateY(110vh) rotate(720deg); } }
   @media (prefers-reduced-motion:reduce){ .ek-rang.novo, .ek-rang.bubanj, .konfeta { animation:none; } }
-  .ek-uputa { font-weight:900; font-size:min(2.6vw,4.6vh); margin:1.2vh 0; padding:.8vh 1.4vw; border-left:.8vh solid var(--gold); border-radius:8px; background:rgba(242,183,5,.14); }
+  .ek-uputa { font-weight:900; font-size:min(2.6vw,4.6vh); margin:1.2vh 0; padding:.8vh 1.4vw; border-left:.8vh solid var(--gold); border-radius:8px; background:var(--gold-dim); }
   .ek-sve .ek-uputa { font-size:min(1.9vw,3.6vh); }
   /* ===== NOVO: prilagodba za mobitel (uski ekrani); laptop i TV ostaju isti ===== */
   body.ekran #undoBtn { display:none !important; }
@@ -291,18 +363,19 @@ function parsirajPitanja(sirovoTekst){
     // Oznake na početku pitanja (mogu se kombinovati, bilo kojim redom):
     // [povezi] = pitanje tipa povezivanje, [dva] = traže se dva odgovora,
     // [slika:URL] = prikazuje sliku uz pitanje
-    let povezi = false, dva = false, slika = '';
+    let povezi = false, dva = false, tri = false, slika = '';
     tekst = tekst.replace(/^[\u200B-\u200D\uFEFF\s]+/, '');
     let opet = true;
     while(opet){
       opet = false;
       let m;
       if(m = tekst.match(/^\[?\s*povezi\s*\]\s*/i)){ povezi = true; tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
+      if(m = tekst.match(/^\[?\s*tri\s*\]\s*/i)){ tri = true; tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
       if(m = tekst.match(/^\[?\s*dva\s*\]\s*/i)){ dva = true; tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
       if(m = tekst.match(/^\[\s*slika\s*:\s*([^\]]+?)\s*\]\s*/i)){ slika = m[1].trim(); tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
     }
     if(!tekst || !odgovor) return;
-    rezultat.push({broj: rezultat.length+1, tekst, odgovor, povezi, dva, slika});
+    rezultat.push({broj: rezultat.length+1, tekst, odgovor, povezi, dva, tri, slika});
   });
   return rezultat;
 }
@@ -317,7 +390,13 @@ function tamnoText(k){ return (k==='bijela'||k==='zuta') ? '#111' : '#fff'; }
 const TAJNA_RIJEC_NASTAVNIK = 'zoni';
 const params = new URLSearchParams(location.search);
 const EKRAN = params.get('ekran');
-const ULOGA = params.has('ekran') ? 'ekran' : ((params.has(TAJNA_RIJEC_NASTAVNIK) || params.get('rola')==='nastavnik') ? 'nastavnik' : 'ekipa');
+// PIN za ulaz nastavnika na naslovnoj stranici (promijeni po želji)
+const NASTAVNIK_PIN = '1234';
+let NASTAVNIK_PRIJAVLJEN = false;
+try{ NASTAVNIK_PRIJAVLJEN = sessionStorage.getItem('pubkviz_nast') === '1'; }catch(e){}
+const ULOGA = params.has('ekran') ? 'ekran'
+  : ((params.has(TAJNA_RIJEC_NASTAVNIK) || params.get('rola')==='nastavnik' || NASTAVNIK_PRIJAVLJEN) ? 'nastavnik'
+  : (params.has('ekipa') ? 'ekipa' : 'naslovna'));
 
 // ================== TEMA: svijetli / tamni mod ==================
 // Izbor se pamti u pregledniku. Može i preko linka: dodaj ?tema=svijetla ili ?tema=tamna
@@ -352,6 +431,13 @@ const stanjeRef = db.collection('kviz').doc('stanje');
 const timoviRef = db.collection('kviz').doc('timovi');
 const pitanjaRef = db.collection('kviz').doc('pitanja');
 const odgovoriRef = db.collection('odgovori');
+const postavkeRef = db.collection('kviz').doc('postavke');
+let NAZIV_KVIZA = 'Pub Kviz';
+postavkeRef.onSnapshot(s=>{
+  NAZIV_KVIZA = ((s.data()||{}).naziv || '').trim() || 'Pub Kviz';
+  document.title = NAZIV_KVIZA;
+  document.dispatchEvent(new Event('nazivPromijenjen'));
+});
 const app = document.getElementById('app');
 
 let audioCtx = null;
@@ -383,6 +469,10 @@ function beep(freq, trajanjeMs, jacina, tip){
 }
 
 let timerInterval = null;
+function fmtT(sek){
+  sek = Math.max(0, Math.round(sek||0));
+  return String(Math.floor(sek/60)).padStart(2,'0') + ':' + String(sek%60).padStart(2,'0');
+}
 function pokreniTimerPrikaz(krajMs, elId){
   if(timerInterval) clearInterval(timerInterval);
   // pamti se zadnja odsvirana sekunda za ovaj tajmer, da se ton ne ponovi kad se ekran iscrta iznova
@@ -392,7 +482,14 @@ function pokreniTimerPrikaz(krajMs, elId){
     const el = document.getElementById(elId);
     if(!el){ clearInterval(timerInterval); return; }
     const s = Math.max(0, Math.round((krajMs - Date.now())/1000));
-    el.textContent = s + 's';
+    el.textContent = fmtT(s);
+    const okvir = el.parentElement;
+    if(okvir){ okvir.classList.toggle('kraj', s<=10 && s>5); okvir.classList.toggle('hitno', s<=5); }
+    const bar = document.getElementById('timerBar');
+    if(bar){
+      const uk = Math.max((STANJE_ZADNJE && STANJE_ZADNJE.timerSekunde) || 0, s, 1);
+      bar.style.width = Math.min(100, s/uk*100) + '%';
+    }
     if(s>=1 && s<=5 && s!==zadnjaSekunda){ zadnjaSekunda=pokreniTimerPrikaz.zadnja=s; beep(s<=2 ? 1175 : 880, 180, 0.3, 'square'); }
     if(s===0 && zadnjaSekunda!==0){
       zadnjaSekunda=pokreniTimerPrikaz.zadnja=0;
@@ -421,8 +518,7 @@ async function resetKviza(zadrziEkipe){
   await batch.commit();
   if(!zadrziEkipe){ const init={}; BOJE.forEach(b=>init[b.key]=false); await timoviRef.set(init); }
   UNDO.length = 0; osvjeziUndo();
-  const ev = (STANJE_ZADNJE && STANJE_ZADNJE.ekranVelicina) || 1;
-  await stanjeRef.set({trenutnoPitanje:0, faza:'cekanje', timerSekunde:45, timerKraj:null, timerPauzaSekunde:null, pregledPitanje:1, krug:1, ekranVelicina:ev});
+  await stanjeRef.set({trenutnoPitanje:0, faza:'cekanje', timerSekunde:45, timerKraj:null, timerPauzaSekunde:null, pregledPitanje:1, krug:1});
 }
 
 if(ULOGA==='nastavnik'){
@@ -453,38 +549,69 @@ if(ULOGA==='nastavnik'){
   };
   document.body.appendChild(resetBtnGlobal);
 
-  // stalna dugmad za ekrane publike (dostupna u svakoj fazi igre)
-  const projBar = document.createElement('details');
+  // jedna mala ikona: otvara ekran za publiku (pitanje + tajmer)
+  const projBar = document.createElement('a');
   projBar.id = 'projBar';
-  const baza = location.pathname;
-  projBar.innerHTML = `<summary class="btn">📺 Ekrani za publiku</summary><div class="projLinks">
-    <div class="projCtl"><span>Slova na TV-u</span><button class="btn" id="fMinus">A−</button><button class="btn" id="fPlus">A+</button><button class="btn" id="fReset" title="Vrati na 100%">100%</button></div>
-    <div class="projCtl"><button class="btn" id="zvukBtn"></button></div>
-    <a class="btn primary" href="${baza}?ekran=sve" target="_blank">Sve na jednom (samo prikaz)</a>
-    <a class="btn" href="${baza}?ekran=pitanje" target="_blank">Samo pitanje</a>
-    <a class="btn" href="${baza}?ekran=odgovori" target="_blank">Samo odgovori</a>
-    <a class="btn" href="${baza}?ekran=rezultati" target="_blank">Samo rezultati</a>
-    <a class="btn" href="${baza}?ekran=sve&zoni" target="_blank">Sve + kontrole (zoni)</a></div>`;
+  projBar.href = location.pathname + '?ekran=pitanje';
+  projBar.target = '_blank';
+  projBar.title = 'Otvori ekran za publiku (pitanje + tajmer)';
+  projBar.textContent = '🖥';
   document.body.appendChild(projBar);
-  const promijeniF = async d=>{
-    const tren = (STANJE_ZADNJE && parseFloat(STANJE_ZADNJE.ekranVelicina)) || 1;
-    const nova = d===0 ? 1 : Math.min(1.6, Math.max(0.7, Math.round((tren+d)*10)/10));
-    await stanjeRef.update({ekranVelicina:nova});
-    document.getElementById('fReset').textContent = Math.round(nova*100)+'%';
-  };
-  document.getElementById('fMinus').onclick = ()=>promijeniF(-0.1);
-  document.getElementById('fPlus').onclick = ()=>promijeniF(0.1);
-  document.getElementById('fReset').onclick = ()=>promijeniF(0);
-  const zvukBtn = document.getElementById('zvukBtn');
-  const osvjeziZvukBtn = ()=>{ zvukBtn.textContent = ZVUK ? '🔊 Zvuk na ovom ekranu: uklj.' : '🔇 Zvuk na ovom ekranu: isklj.'; };
-  zvukBtn.onclick = ()=>{ ZVUK = !ZVUK; try{ localStorage.setItem('pubkviz_zvuk', ZVUK?'1':'0'); }catch(e){} osvjeziZvukBtn(); if(ZVUK) beep(660,120); };
-  osvjeziZvukBtn();
 
   pokreniNastavnika();
 } else if(ULOGA==='ekran'){
   pokreniEkran(EKRAN);
+} else if(ULOGA==='naslovna'){
+  pokreniNaslovnu();
 } else {
   pokreniEkipu();
+}
+
+// ============================= NASLOVNA =============================
+function pokreniNaslovnu(){
+  const linkEkipe = location.origin + location.pathname + '?ekipa';
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=' + encodeURIComponent(linkEkipe);
+  app.innerHTML = `<div class="nas">
+    <div class="nas-gore"><h1 id="nasNaziv">Pub Kviz</h1>
+      <div class="nas-meta"><span id="nasBrojP">Pitanja: …</span><span id="nasEkipe">Ekipe: …</span></div></div>
+    <div class="nas-srednje">
+      <section class="nas-kartica"><h2>Ekipe</h2>
+        <div class="nas-qr"><img src="${qr}" alt="QR kod za prijavu ekipe"></div>
+        <p>Skeniraj kod i izaberi boju svoje ekipe</p>
+        <a class="nas-mali" href="?ekipa">Ne radi kod? Otvori prijavu ekipe ovdje</a></section>
+      <section class="nas-kartica"><h2>Nastavnik</h2>
+        <input id="pinInp" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+        <button class="btn primary" id="pinBtn">Uđi</button>
+        <div id="pinGreska"></div></section>
+    </div>
+    <div class="nas-dno"><span>Ekran za publiku:</span>
+      <a class="btn" href="${location.pathname}?ekran=pitanje" target="_blank">🖥 Pitanje + tajmer</a></div>
+  </div>`;
+  const naziv = ()=>{ document.getElementById('nasNaziv').textContent = NAZIV_KVIZA; };
+  naziv(); document.addEventListener('nazivPromijenjen', naziv);
+  pitanjaRef.onSnapshot(s=>{
+    const d = s.data() || {};
+    const n = parsirajPitanja(d.tekst || '').length, k = d.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
+    const kr = Math.max(1, Math.ceil(n/k));
+    document.getElementById('nasBrojP').textContent = 'Pitanja: ' + n + ' · ' + kr + (kr===1?' krug':' kruga');
+  });
+  timoviRef.onSnapshot(s=>{
+    const t = s.data() || {};
+    const n = BOJE.filter(b=>t[b.key]).length;
+    document.getElementById('nasEkipe').textContent = 'Prijavljeno ekipa: ' + n + ' / ' + BOJE.length;
+  });
+  const ulaz = ()=>{
+    const inp = document.getElementById('pinInp');
+    if(inp.value === NASTAVNIK_PIN){
+      try{ sessionStorage.setItem('pubkviz_nast','1'); }catch(e){}
+      location.href = location.pathname;
+    } else {
+      document.getElementById('pinGreska').textContent = 'Pogrešan PIN';
+      inp.value = ''; inp.focus();
+    }
+  };
+  document.getElementById('pinBtn').onclick = ulaz;
+  document.getElementById('pinInp').addEventListener('keydown', e=>{ if(e.key==='Enter') ulaz(); });
 }
 
 // ============================= NASTAVNIK =============================
@@ -492,6 +619,9 @@ function pokreniNastavnika(){
   let pitanja = [], sirovTekst = '', poKrugu = PITANJA_PO_KRUGU_DEFAULT, stanje = null, pregledUnsub = null, uredjivanje = false;
 
   stanjeRef.onSnapshot(snap=>{ stanje = snap.data(); crtaj(); });
+  document.addEventListener('nazivPromijenjen', ()=>{ if(stanje && !uredjivanje) crtaj(); });
+  let timoviN = {};
+  timoviRef.onSnapshot(t=>{ timoviN = t.data() || {}; if(stanje && stanje.faza==='cekanje' && !uredjivanje) crtaj(); });
   pitanjaRef.onSnapshot(snap=>{
     const d = snap.data() || {};
     sirovTekst = d.tekst || '';
@@ -516,7 +646,7 @@ function pokreniNastavnika(){
     app.innerHTML = `<div class="wrap">
       <h1>📝 Uredi pitanja</h1>
       <p style="color:var(--muted)">Jedno pitanje po redu, u formatu: <b>pitanje | odgovor</b>. Redoslijed određuje raspored po krugovima (npr. prvih 15 = Krug 1, sljedećih 15 = Krug 2).</p>
-      <p style="color:var(--muted)">Oznake na početku pitanja (mogu se kombinovati): <b>[povezi]</b> = 4 pojma za povezati, <b>[dva]</b> = traže se dva odgovora, <b>[slika:URL]</b> = prikazuje sliku uz pitanje (nalijepi link ka slici, npr. sa Imgur-a ili Google fotki podešenih na "javno"). Primjer: <code>[slika:https://i.imgur.com/xyz.jpg] Koji je ovo grad? | Pariz</code></p>
+      <p style="color:var(--muted)">Oznake na početku pitanja (mogu se kombinovati): <b>[povezi]</b> = 4 pojma za povezati, <b>[dva]</b> = traže se dva odgovora, <b>[tri]</b> = traže se tri odgovora, <b>[slika:URL]</b> = prikazuje sliku uz pitanje (nalijepi link ka slici, npr. sa Imgur-a ili Google fotki podešenih na "javno"). Primjer: <code>[slika:https://i.imgur.com/xyz.jpg] Koji je ovo grad? | Pariz</code></p>
       <div class="btnrow">
         <label>Pitanja po krugu: <input id="poKruguInput" type="number" min="1" value="${poKrugu}" style="width:80px"></label>
         <span id="brojValidnih" style="color:var(--muted);font-weight:700"></span>
@@ -572,33 +702,65 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
     };
   }
 
+  let tsecUnos = null;
   function crtajPocetak(){
-    const linkEkipe = location.origin + location.pathname;
-    const qrSlika = 'https://api.qrserver.com/v1/create-qr-code/?size=380x380&data=' + encodeURIComponent(linkEkipe);
-    app.innerHTML = `<div class="wrap" style="text-align:center">
-      <h1>Pub Kviz —  Start</h1>
-      <p>Pitanja spremna: <b>${pitanja.length}</b> (${brKrugova()} ${brKrugova()===1?'krug':'kruga'} po ${poKrugu} pitanja)</p>
-      <div style="display:flex; justify-content:center; margin:20px 0 28px">
-        <div style="background:#fff;padding:16px;border-radius:20px;display:inline-block">
-          <img src="${qrSlika}" alt="QR kod za pristup kvizu" width="380" height="380" style="display:block">
+    const stari = document.getElementById('tsec');
+    if(stari) tsecUnos = stari.value;
+    const sek0 = parseInt(tsecUnos) || stanje.timerSekunde || 45;
+    const prij = BOJE.filter(b=>timoviN[b.key]).length;
+    const kr = brKrugova();
+    app.innerHTML = `<div class="ps">
+      <div class="ps-glava">
+        <div class="ps-kicker">Nastavnički panel</div>
+        <h1 class="ps-naslov">${escapeHtml(NAZIV_KVIZA)}</h1>
+        <div class="ps-chips">
+          <span class="ps-chip">❓ <b>${pitanja.length}</b> ${pitanja.length===1?'pitanje':'pitanja'}</span>
+          <span class="ps-chip">🔁 <b>${kr}</b> ${kr===1?'krug':'kruga'} × ${poKrugu}</span>
+          <span class="ps-chip">👥 Ekipe <b>${prij} / ${BOJE.length}</b></span>
         </div>
       </div>
-      <div class="btnrow" style="justify-content:center"><span style="color:var(--muted)">Ekran za projektor:</span>
-        <a class="btn primary" href="?ekran=sve&zoni" target="_blank">Sve na jednom  ekranu</a></div>
-      <div class="btnrow" style="justify-content:center"><label>Vrijeme odgovora: <input id="tsec" type="number" value="${stanje.timerSekunde}" min="5" style="width:80px"></label></div>
-      <div class="btnrow" style="justify-content:center">
-        <button class="btn" id="urediBtn">📝 Uredi pitanja</button>
-        <button class="btn" id="novaIgraBtn" title="Briše odgovore i bodove, ekipe ostaju prijavljene">↺ Nova igra (ekipe ostaju)</button>
-        <button class="btn primary" id="startBtn" ${pitanja.length===0?'disabled':''}>▶ Pokreni Pitanja</button>
+      <div class="ps-grid">
+        <section class="ps-kartica">
+          <h3>Prijavljene ekipe</h3>
+          <div class="ps-ekipe">${BOJE.map(b=>`<div class="ps-ekipa${timoviN[b.key]?' on':''}"><i style="background:${b.hex}"></i><span>${b.naziv}</span><em>${timoviN[b.key]?'✓':'—'}</em></div>`).join('')}</div>
+        </section>
+        <section class="ps-kartica">
+          <h3>Vrijeme za odgovor</h3>
+          <div class="ps-step">
+            <button class="ps-kvadrat" id="tsecMinus" aria-label="Manje">−</button>
+            <div class="ps-sek"><input id="tsec" type="number" value="${sek0}" min="5"><small>sekundi</small></div>
+            <button class="ps-kvadrat" id="tsecPlus" aria-label="Više">+</button>
+          </div>
+          <div class="ps-presets">${[20,30,45,60,90].map(v=>`<button class="ps-preset${v===sek0?' on':''}" data-v="${v}">${v}s</button>`).join('')}</div>
+          <h3 style="margin-top:2.2vh">Ekran za projektor</h3>
+          <a class="ps-link" href="?ekran=sve&zoni" target="_blank">🖥 Sve na jednom ekranu</a>
+        </section>
+      </div>
+      <button class="ps-start" id="startBtn" ${pitanja.length===0?'disabled':''}>▶ Pokreni pitanja</button>
+      <div class="ps-donje">
+        <button class="ps-sek-btn" id="urediBtn">📝 Uredi pitanja</button>
+        <button class="ps-sek-btn" id="novaIgraBtn" title="Briše odgovore i bodove, ekipe ostaju prijavljene">↺ Nova igra (ekipe ostaju)</button>
+        <button class="ps-sek-btn" id="odjavaBtn">🔒 Odjava</button>
       </div>
     </div>`;
+    const tsec = document.getElementById('tsec');
+    const postavi = v=>{ v = Math.max(5, parseInt(v)||45); tsec.value = v; tsecUnos = String(v);
+      document.querySelectorAll('.ps-preset').forEach(x=>x.classList.toggle('on', parseInt(x.dataset.v)===v)); };
+    document.getElementById('tsecMinus').onclick = ()=>postavi((parseInt(tsec.value)||45) - 5);
+    document.getElementById('tsecPlus').onclick = ()=>postavi((parseInt(tsec.value)||45) + 5);
+    document.querySelectorAll('.ps-preset').forEach(x=>x.onclick = ()=>postavi(x.dataset.v));
+    tsec.addEventListener('change', ()=>postavi(tsec.value));
     document.getElementById('urediBtn').onclick = ()=>{ uredjivanje=true; crtaj(); };
+    document.getElementById('odjavaBtn').onclick = ()=>{
+      try{ sessionStorage.removeItem('pubkviz_nast'); }catch(e){}
+      location.href = location.pathname;
+    };
     document.getElementById('novaIgraBtn').onclick = async ()=>{
       if(!confirm('Obrisati sve odgovore i bodove? Ekipe (boje) ostaju prijavljene.')) return;
       await resetKviza(true);
     };
     document.getElementById('startBtn').onclick = async ()=>{
-      const sek = parseInt(document.getElementById('tsec').value)||45;
+      const sek = parseInt(tsec.value)||45;
       await upisiStanje({trenutnoPitanje:1, faza:'aktivno', timerSekunde:sek, timerKraj:null, timerPauzaSekunde:null, krug:1});
     };
   }
@@ -618,14 +780,15 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         <span class="oznaka-krug veliko">${krug}. Krug</span>
         <span class="oznaka-pitanje veliko">Pitanje ${brojUKrugu} / ${poKrugu}</span>
             ${p && p.povezi ? '<span class="oznaka-tip">Poveži: 4 pojma</span>' : ''}
-            ${p && p.dva ? '<span class="oznaka-tip">Dva odgovora</span>' : ''}
+            ${p && p.dva ? '<span class="oznaka-tip">Dva odgovora</span>' : ''}${p && p.tri ? '<span class="oznaka-tip">Tri odgovora</span>' : ''}
       </div>
       <div class="pitanje">${p ? p.tekst : '(pitanje nije pronađeno)'}</div>
       ${p && p.povezi ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">🔗 Poveži: ekipe upisuju 4 pojma odvojena zarezom.</p>' : ''}
       ${p && p.dva ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">2️⃣ Traže se dva odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
+      ${p && p.tri ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">3️⃣ Traže se tri odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
       ${p && p.slika ? `<img onerror="this.style.display='none'" class="pitanje-slika" src="${escapeHtml(p.slika)}" alt="slika uz pitanje">` : ''}
       ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
-        stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano — ${stanje.timerPauzaSekunde}s</div>` : ''}
+        stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano — ${fmtT(stanje.timerPauzaSekunde)}</div>` : ''}
       <details class="odgovor-ref"><summary>Prikaži tačan odgovor</summary>${p ? p.odgovor : ''}</details>
       <div class="btnrow" style="justify-content:center">
         <label>Vrijeme odgovora: <input id="tsec2" type="number" value="${stanje.timerSekunde}" min="5" style="width:80px"></label>
@@ -692,13 +855,14 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
             <span class="oznaka-krug veliko">${krug}. Krug</span>
             <span class="oznaka-pitanje veliko">Pitanje ${brojUKrugu} / ${poKrugu}</span>
             ${p && p.povezi ? '<span class="oznaka-tip">Poveži: 4 pojma</span>' : ''}
-            ${p && p.dva ? '<span class="oznaka-tip">Dva odgovora</span>' : ''}
+            ${p && p.dva ? '<span class="oznaka-tip">Dva odgovora</span>' : ''}${p && p.tri ? '<span class="oznaka-tip">Tri odgovora</span>' : ''}
           </div>
           <button class="btn" id="nextQ" ${trenutno>=krajRunde?'disabled':''}>Sljedeće →</button>
         </div>
         <div class="pitanje">${p?p.tekst:''}</div>
       ${p && p.povezi ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">🔗 Poveži: ekipe upisuju 4 pojma odvojena zarezom.</p>' : ''}
       ${p && p.dva ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">2️⃣ Traže se dva odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
+      ${p && p.tri ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">3️⃣ Traže se tri odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
         ${p && p.slika ? `<img onerror="this.style.display='none'" class="pitanje-slika malo" src="${escapeHtml(p.slika)}" alt="slika uz pitanje">` : ''}
         <div class="tacanOdg">Tačan odgovor: <b>${p?p.odgovor:''}</b></div>
         <div class="btnrow"><button class="btn primary" id="sveTacno">✓ Označi sve kao tačno</button>
@@ -806,12 +970,27 @@ function pokreniEkran(tip){
   zvukInfo.textContent = '🔇 Klikni bilo gdje na ekran da se uključi zvuk tajmera';
   document.body.appendChild(zvukInfo);
   setInterval(()=>{ zvukInfo.style.display = (ZVUK && !zvukOtkljucan()) ? 'block' : 'none'; }, 1000);
-  stanjeRef.onSnapshot(s=>{
-    stanje = s.data();
-    const f = (stanje && parseFloat(stanje.ekranVelicina)) || 1;
-    document.documentElement.style.setProperty('--f', f);
-    crtaj();
-  });
+  let fSkala = 1;
+  try{ fSkala = parseFloat(localStorage.getItem('pubkviz_ek_f')) || 1; }catch(e){}
+  const primijeniF = ()=>document.documentElement.style.setProperty('--f', fSkala);
+  primijeniF();
+  const ekKontrole = document.createElement('div');
+  ekKontrole.id = 'ekKontrole';
+  ekKontrole.innerHTML = '<button class="btn" id="ekF-">A−</button><button class="btn" id="ekF+">A+</button><button class="btn" id="ekZvuk"></button>';
+  document.body.appendChild(ekKontrole);
+  const ekZvukTxt = ()=>{ document.getElementById('ekZvuk').textContent = ZVUK ? '🔊' : '🔇'; };
+  ekZvukTxt();
+  const postaviF = d=>{ fSkala = Math.min(1.6, Math.max(0.7, Math.round((fSkala+d)*10)/10)); try{ localStorage.setItem('pubkviz_ek_f', fSkala); }catch(e){} primijeniF(); };
+  document.getElementById('ekF-').onclick = ()=>postaviF(-0.1);
+  document.getElementById('ekF+').onclick = ()=>postaviF(0.1);
+  document.getElementById('ekZvuk').onclick = ()=>{ ZVUK = !ZVUK; try{ localStorage.setItem('pubkviz_zvuk', ZVUK?'1':'0'); }catch(e){} ekZvukTxt(); if(ZVUK) beep(660,120); };
+  let ekSkriv = null;
+  document.addEventListener('mousemove', ()=>{
+    ekKontrole.classList.add('vidi'); clearTimeout(ekSkriv);
+    ekSkriv = setTimeout(()=>ekKontrole.classList.remove('vidi'), 3000);
+  }, {passive:true});
+  stanjeRef.onSnapshot(s=>{ stanje = s.data(); crtaj(); });
+  document.addEventListener('nazivPromijenjen', ()=>{ if(stanje) crtaj(); });
   timoviRef.onSnapshot(s=>{ timovi = s.data() || {}; crtaj(); });
   pitanjaRef.onSnapshot(s=>{
     const d = s.data() || {};
@@ -832,17 +1011,14 @@ function pokreniEkran(tip){
       <span class="oznaka-krug veliko">${krug}. Krug</span>
       <span class="oznaka-pitanje veliko">Pitanje ${u} / ${poKrugu}</span>
       ${p && p.povezi ? '<span class="oznaka-tip">Poveži: 4 pojma</span>' : ''}
-      ${p && p.dva ? '<span class="oznaka-tip">Dva odgovora</span>' : ''}
+      ${p && p.dva ? '<span class="oznaka-tip">Dva odgovora</span>' : ''}${p && p.tri ? '<span class="oznaka-tip">Tri odgovora</span>' : ''}
     </div>`;
   }
 
   function viewPitanje(){
     const f = stanje.faza;
     if(f==='cekanje'){
-      const link = location.origin + location.pathname;
-      const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=' + encodeURIComponent(link);
-      return `<div class="ek-start"><img src="${qr}" alt="QR kod za prijavu ekipa">
-        <div><div class="ek-pitanje">Pub Kviz</div><div class="ek-tacan">Skeniraj QR kod i izaberi boju svoje ekipe</div></div></div>`;
+      return `<div class="ek-centar"><div class="ek-pitanje" style="text-transform:uppercase;letter-spacing:.03em">${escapeHtml(NAZIV_KVIZA)}</div><div class="ek-tacan">Čeka se početak kviza…</div></div>`;
     }
     if(f==='medjurang') return `<div class="ek-centar"><div class="ek-pitanje">📊 Međurezultat — kraj ${stanje.krug||1}. kruga</div></div>`;
     if(f==='rang') return `<div class="ek-centar"><div class="ek-pitanje">🏆 Konačna rang lista</div></div>`;
@@ -852,8 +1028,12 @@ function pokreniEkran(tip){
       `<div class="ek-pitanje">${p ? p.tekst : ''}</div>` +
       (f==='aktivno' && p && p.povezi ? `<div class="ek-uputa">🔗 Poveži: upiši 4 pojma odvojena zarezom</div>` : '') +
       (f==='aktivno' && p && p.dva ? `<div class="ek-uputa">2️⃣ Traže se DVA odgovora: upiši ih odvojene zarezom</div>` : '') +
+      (f==='aktivno' && p && p.tri ? `<div class="ek-uputa">3️⃣ Traže se TRI odgovora: upiši ih odvojene zarezom</div>` : '') +
       (p && p.slika ? `<img class="ek-slika" onerror="this.style.display='none'" src="${escapeHtml(p.slika)}" alt="slika uz pitanje">` : '') +
-      (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '');
+      (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '') +
+      (tip==='pitanje' && f==='aktivno' ? (stanje.timerKraj ? `<div class="ek-timer"><span id="timerNum"></span><div class="ek-tbar"><i id="timerBar"></i></div></div>` :
+        stanje.timerPauzaSekunde ? `<div class="ek-timer mutan"><span>⏸ ${fmtT(stanje.timerPauzaSekunde)}</span><div class="ek-tbar"><i style="width:${Math.min(100, stanje.timerPauzaSekunde/Math.max(1,stanje.timerSekunde)*100)}%"></i></div></div>` :
+        `<div class="ek-timer mutan"><span>${fmtT(stanje.timerSekunde)}</span><div class="ek-tbar"><i style="width:100%"></i></div></div>`) : '');
   }
 
   function viewOdgovori(){
@@ -867,9 +1047,9 @@ function pokreniEkran(tip){
     }
     if(f==='aktivno'){
       const odg = odgovori.filter(o=>o.pitanje===stanje.trenutnoPitanje);
-      const timer = stanje.timerKraj ? `<div class="ek-timer"><span id="timerNum"></span></div>` :
-        stanje.timerPauzaSekunde ? `<div class="ek-timer mutan">⏸ ${stanje.timerPauzaSekunde}s</div>` :
-        `<div class="ek-timer mutan">${stanje.timerSekunde}s</div>`;
+      const timer = stanje.timerKraj ? `<div class="ek-timer"><span id="timerNum"></span><div class="ek-tbar"><i id="timerBar"></i></div></div>` :
+        stanje.timerPauzaSekunde ? `<div class="ek-timer mutan"><span>⏸ ${fmtT(stanje.timerPauzaSekunde)}</span><div class="ek-tbar"><i style="width:${Math.min(100, stanje.timerPauzaSekunde/Math.max(1,stanje.timerSekunde)*100)}%"></i></div></div>` :
+        `<div class="ek-timer mutan"><span>${fmtT(stanje.timerSekunde)}</span><div class="ek-tbar"><i style="width:100%"></i></div></div>`;
       const k = tim.filter(b=>odg.some(o=>o.boja===b.key)).length;
       return `${timer}<div class="ek-naslov" style="text-align:center">Odgovorilo ${k} / ${tim.length} ekipa</div>
         <div class="ek-lista dvije">${tim.map(b=>{
@@ -1132,16 +1312,19 @@ function pokreniEkipu(){
     const pTrenutno = pitanja.find(x=>x.broj===brojP);
     const jePovezi = !!(pTrenutno && pTrenutno.povezi);
     const jeDva = !!(pTrenutno && pTrenutno.dva);
+    const jeTri = !!(pTrenutno && pTrenutno.tri);
     odgovoriRef.doc(docId).get().then(snap=>{
       const poslato = snap.exists;
       const staviznak = jePovezi ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši 4 pojma odvojena zarezom</p>` :
-        jeDva ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši dva odgovora odvojena zarezom</p>` : '';
+        jeDva ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši dva odgovora odvojena zarezom</p>` :
+        jeTri ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši tri odgovora odvojena zarezom</p>` : '';
       app.innerHTML = `<div class="wrap">${bedz()}
         <div class="oznaka-red">
           <span class="oznaka-krug">${krug}. Krug</span>
           <span class="oznaka-pitanje">Pitanje ${brojUKrugu} / ${poKrugu}</span>
           ${jePovezi ? `<span class="oznaka-tip">Poveži: 4 pojma</span>` : ''}
           ${jeDva ? `<span class="oznaka-tip">Dva odgovora</span>` : ''}
+          ${jeTri ? `<span class="oznaka-tip">Tri odgovora</span>` : ''}
         </div>
         ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
           stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano</div>` : ''}
@@ -1344,9 +1527,9 @@ function slicni(a,b){
 }
 function dijelovi(s, n){
   var d = String(s||'').split(/[,;]+/).map(norm).filter(Boolean);
-  if(n===2 && d.length===1){
+  if((n===2 || n===3) && d.length===1){
     var d2 = String(s).split(/\s+i\s+|\s*\/\s*|\s*&\s*/i).map(norm).filter(Boolean);
-    if(d2.length===2) d = d2;
+    if(d2.length===n) d = d2;
   }
   return d;
 }
@@ -1354,10 +1537,11 @@ function predlozi(p, o){
   if(!p || !o || o.ocjena) return null;
   var tim = String(o.tekst||'');
   if(!norm(tim)) return null;
-  if(p.povezi || p.dva){
-    var tacni = dijelovi(p.odgovor, p.povezi ? 4 : 2);
+  if(p.povezi || p.dva || p.tri){
+    var brD = p.povezi ? 4 : (p.tri ? 3 : 2);
+    var tacni = dijelovi(p.odgovor, brD);
     if(tacni.length < 2) return null;
-    var tp = dijelovi(tim, p.povezi ? 4 : 2), pogodak = 0;
+    var tp = dijelovi(tim, brD), pogodak = 0;
     tacni.forEach(function(t){
       var i = tp.findIndex(function(x){ return slicni(t, x); });
       if(i>=0){ pogodak++; tp.splice(i,1); }
