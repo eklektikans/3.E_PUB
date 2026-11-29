@@ -343,9 +343,11 @@ const BOJE = [
   {key:'crvena', naziv:'Crvena', hex:'#dc2626'},
   {key:'crna', naziv:'Smeđa', hex:'#7c4a24'},
   {key:'siva', naziv:'Siva', hex:'#6b7280'},
-  {key:'bijela', naziv:'Bijela', hex:'#e5e7eb'},
+  {key:'bijela', naziv:'Bordo', hex:'#7f1d2d'},
   {key:'zuta', naziv:'Žuta', hex:'#eab308'},
-  {key:'oranz', naziv:'Oranž', hex:'#f97316'}
+  {key:'oranz', naziv:'Oranž', hex:'#f97316'},
+  {key:'roze', naziv:'Roze', hex:'#ec4899'},
+  {key:'ljubicasta', naziv:'Ljubičasta', hex:'#7c3aed'}
 ];
 const BODOVI = {tacno:2, pola:1, netacno:0};
 
@@ -388,7 +390,7 @@ function escapeHtml(str){
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 function bojaByKey(k){ return BOJE.find(b=>b.key===k); }
-function tamnoText(k){ return (k==='bijela'||k==='zuta') ? '#111' : '#fff'; }
+function tamnoText(k){ return (k==='zuta') ? '#111' : '#fff'; }
 
 // Kratka riječ za pristup nastavniku, npr. link: ...html?zoni
 // (Promijeni "zoni" u bilo koju drugu riječ po želji.)
@@ -586,7 +588,7 @@ function pokreniNaslovnu(){
         <a class="nas-mali" href="?ekipa">Ne radi kod? Otvori prijavu ekipe ovdje</a></section>
       <section class="nas-kartica"><h2>Nastavnik</h2>
         <input id="pinInp" type="password" inputmode="numeric" autocomplete="off" placeholder="....">
-        <button class="btn primary" id="pinBtn">Dalje</button>
+        <button class="btn primary" id="pinBtn">Pokreni</button>
         <div id="pinGreska"></div></section>
     </div>
     <div class="nas-dno"><span>Ekran za publiku:</span>
