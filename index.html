@@ -89,8 +89,6 @@
   @media (max-width:800px){ .nas-srednje { grid-template-columns:1fr; } .nas-qr img { width:min(70vw,40vh); height:min(70vw,40vh); } }
   h1 { font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(2.2rem,5vw,3.6rem); margin:0 0 24px; letter-spacing:-.5px; }
   h2 { font-family:'Inter',sans-serif; font-weight:700; font-size:clamp(1.8rem,4vw,2.8rem); margin:0; color:var(--muted); }
-  .pitanje-slika { display:block; max-width:100%; max-height:min(55vh,420px); margin:14px auto; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.35); object-fit:contain; }
-  .pitanje-slika.malo { max-height:220px; margin:10px auto; }
   .pitanje {
     background:var(--card); border:1px solid var(--border); padding:40px 48px; border-radius:20px;
     font-family:'Inter',sans-serif; font-weight:700; font-size:clamp(1.9rem,3.8vw,3.1rem); line-height:1.35;
@@ -168,7 +166,6 @@
   .ek-pitanje { font-weight:800; line-height:1.2; font-size:calc(min(4.6vw,9vh) * var(--f,1)); }
   .ek-tacan { font-size:calc(min(3vw,6vh) * var(--f,1)); color:var(--ok-ink); font-weight:700; }
   .ek-tacan b { color:var(--text); }
-  .ek-slika { max-height:40vh; max-width:100%; border-radius:14px; object-fit:contain; align-self:center; }
   .ek-start { display:flex; align-items:center; justify-content:center; gap:3vw; text-align:left; }
   .ek-start img { height:50vh; background:#fff; padding:1.5vh; border-radius:16px; }
   .ek-timer { display:flex; flex-direction:column; align-items:center; gap:1.6vh; align-self:center; padding:2vh 3.4vw 2.4vh; border:.7vh solid var(--gold); border-radius:3.4vh; background:var(--card); box-shadow:0 0 0 .7vh var(--gold-dim), 0 1.6vh 4vh rgba(0,0,0,.3); font-size:calc(min(11vw,21vh) * var(--f,1)); font-weight:900; line-height:1; letter-spacing:.02em; text-align:center; color:var(--gold-ink); font-variant-numeric:tabular-nums; }
@@ -198,7 +195,6 @@
   .ek-dolje { display:grid; grid-template-columns:1.35fr 1fr; gap:2vw; min-height:0; }
   .ek-sve .ek-pitanje { font-size:calc(min(3vw,5.6vh) * var(--f,1)); }
   .ek-sve .ek-tacan { font-size:calc(min(2.2vw,4.2vh) * var(--f,1)); }
-  .ek-sve .ek-slika { max-height:16vh; }
   .ek-sve .ek-start img { height:20vh; }
   .ek-sve .ek-timer { font-size:calc(min(6.5vw,12vh) * var(--f,1)); padding:1.4vh 2.6vw 1.6vh; }
   .ek-sve .ek-naslov { font-size:calc(min(1.4vw,2.6vh) * var(--f,1)); }
@@ -289,7 +285,6 @@
     .ek-ocj .ocj { font-size:1rem; padding:6px 12px; }
     .ek-start, .ek-sve .ek-start { flex-direction:column; gap:12px; text-align:center; }
     .ek-start img, .ek-sve .ek-start img { height:auto; width:min(62vw,260px); }
-    .ek-sve .ek-slika { max-height:30vh; }
     .ekran .oznaka-krug, .ekran .oznaka-pitanje, .ekran .oznaka-tip, .ek-sve .oznaka-krug, .ek-sve .oznaka-pitanje, .ek-sve .oznaka-tip { font-size:.85rem; padding:5px 12px; }
     .ek-uputa, .ek-sve .ek-uputa { font-size:1rem; }
     .ek-sve .ek-lista.dvije { grid-template-columns:1fr; }
@@ -368,9 +363,8 @@ function parsirajPitanja(sirovoTekst){
     let tekst = linija.slice(0, idx).trim();
     const odgovor = linija.slice(idx+1).trim();
     // Oznake na početku pitanja (mogu se kombinovati, bilo kojim redom):
-    // [povezi] = pitanje tipa povezivanje, [dva] = traže se dva odgovora,
-    // [slika:URL] = prikazuje sliku uz pitanje
-    let povezi = false, dva = false, tri = false, slika = '';
+    // [povezi] = pitanje tipa povezivanje, [dva] = traže se dva odgovora
+    let povezi = false, dva = false, tri = false;
     tekst = tekst.replace(/^[\u200B-\u200D\uFEFF\s]+/, '');
     let opet = true;
     while(opet){
@@ -379,10 +373,9 @@ function parsirajPitanja(sirovoTekst){
       if(m = tekst.match(/^\[?\s*povezi\s*\]\s*/i)){ povezi = true; tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
       if(m = tekst.match(/^\[?\s*tri\s*\]\s*/i)){ tri = true; tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
       if(m = tekst.match(/^\[?\s*dva\s*\]\s*/i)){ dva = true; tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
-      if(m = tekst.match(/^\[\s*slika\s*:\s*([^\]]+?)\s*\]\s*/i)){ slika = m[1].trim(); tekst = tekst.slice(m[0].length).trim(); opet = true; continue; }
     }
     if(!tekst || !odgovor) return;
-    rezultat.push({broj: rezultat.length+1, tekst, odgovor, povezi, dva, tri, slika});
+    rezultat.push({broj: rezultat.length+1, tekst, odgovor, povezi, dva, tri});
   });
   return rezultat;
 }
@@ -652,8 +645,6 @@ function pokreniNastavnika(){
   function crtajUreditor(){
     app.innerHTML = `<div class="wrap">
       <h1>📝 Uredi pitanja</h1>
-      <p style="color:var(--muted)">Jedno pitanje po redu, u formatu: <b>pitanje | odgovor</b>. Redoslijed određuje raspored po krugovima (npr. prvih 15 = Krug 1, sljedećih 15 = Krug 2).</p>
-      <p style="color:var(--muted)">Oznake na početku pitanja (mogu se kombinovati): <b>[povezi]</b> = 4 pojma za povezati, <b>[dva]</b> = traže se dva odgovora, <b>[tri]</b> = traže se tri odgovora, <b>[slika:URL]</b> = prikazuje sliku uz pitanje (nalijepi link ka slici, npr. sa Imgur-a ili Google fotki podešenih na "javno"). Primjer: <code>[slika:https://i.imgur.com/xyz.jpg] Koji je ovo grad? | Pariz</code></p>
       <div class="btnrow">
         <label>Pitanja po krugu: <input id="poKruguInput" type="number" min="1" value="${poKrugu}" style="width:80px"></label>
         <span id="brojValidnih" style="color:var(--muted);font-weight:700"></span>
@@ -667,6 +658,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         <input type="file" id="uveziInput" accept=".txt,text/plain" style="display:none">
         <button class="btn danger" id="otkaziBtn">← Nazad bez snimanja</button>
       </div>
+      <div id="uveziNaziv" style="margin-top:12px;color:var(--muted);font-weight:700"></div>
     </div>`;
     const ta = document.getElementById('pitanjaText');
     function osvjeziBrojac(){
@@ -704,8 +696,9 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       const file = e.target.files[0];
       if(!file) return;
       const reader = new FileReader();
-      reader.onload = ()=>{ ta.value = reader.result; osvjeziBrojac(); };
+      reader.onload = ()=>{ ta.value = reader.result; osvjeziBrojac(); document.getElementById('uveziNaziv').textContent = '📄 Uvezeni fajl: ' + file.name; };
       reader.readAsText(file, 'UTF-8');
+      e.target.value = '';
     };
   }
 
@@ -799,7 +792,6 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       ${p && p.povezi ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">🔗 Poveži: ekipe upisuju 4 pojma odvojena zarezom.</p>' : ''}
       ${p && p.dva ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">2️⃣ Traže se dva odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
       ${p && p.tri ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">3️⃣ Traže se tri odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
-      ${p && p.slika ? `<img onerror="this.style.display='none'" class="pitanje-slika" src="${escapeHtml(p.slika)}" alt="slika uz pitanje">` : ''}
       ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
         stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano — ${fmtT(stanje.timerPauzaSekunde)}</div>` : ''}
       <details class="odgovor-ref"><summary>Prikaži tačan odgovor</summary>${p ? p.odgovor : ''}</details>
@@ -876,7 +868,6 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       ${p && p.povezi ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">🔗 Poveži: ekipe upisuju 4 pojma odvojena zarezom.</p>' : ''}
       ${p && p.dva ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">2️⃣ Traže se dva odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
       ${p && p.tri ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">3️⃣ Traže se tri odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
-        ${p && p.slika ? `<img onerror="this.style.display='none'" class="pitanje-slika malo" src="${escapeHtml(p.slika)}" alt="slika uz pitanje">` : ''}
         <div class="tacanOdg">Tačan odgovor: <b>${p?p.odgovor:''}</b></div>
         <div class="btnrow"><button class="btn primary" id="sveTacno">✓ Označi sve kao tačno</button>
           <button class="btn" id="prihvatiBtn" ${brPred?'':'disabled'}>💡 Prihvati prijedloge (${brPred})</button></div>
@@ -1042,7 +1033,6 @@ function pokreniEkran(tip){
       (f==='aktivno' && p && p.povezi ? `<div class="ek-uputa">🔗 Poveži: upiši 4 pojma odvojena zarezom</div>` : '') +
       (f==='aktivno' && p && p.dva ? `<div class="ek-uputa">2️⃣ Traže se DVA odgovora: upiši ih odvojene zarezom</div>` : '') +
       (f==='aktivno' && p && p.tri ? `<div class="ek-uputa">3️⃣ Traže se TRI odgovora: upiši ih odvojene zarezom</div>` : '') +
-      (p && p.slika ? `<img class="ek-slika" onerror="this.style.display='none'" src="${escapeHtml(p.slika)}" alt="slika uz pitanje">` : '') +
       (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '') +
       (tip==='pitanje' && f==='aktivno' ? (stanje.timerKraj ? `<div class="ek-timer"><span id="timerNum"></span><div class="ek-tbar"><i id="timerBar"></i></div></div>` :
         stanje.timerPauzaSekunde ? `<div class="ek-timer mutan"><span>⏸ ${fmtT(stanje.timerPauzaSekunde)}</span><div class="ek-tbar"><i style="width:${Math.min(100, stanje.timerPauzaSekunde/Math.max(1,stanje.timerSekunde)*100)}%"></i></div></div>` :
