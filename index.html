@@ -616,7 +616,7 @@ function pokreniNaslovnu(){
 
 // ============================= NASTAVNIK =============================
 function pokreniNastavnika(){
-  let pitanja = [], sirovTekst = '', poKrugu = PITANJA_PO_KRUGU_DEFAULT, stanje = null, pregledUnsub = null, uredjivanje = false;
+  let pitanja = [], sirovTekst = '', izvorFajla = '', poKrugu = PITANJA_PO_KRUGU_DEFAULT, stanje = null, pregledUnsub = null, uredjivanje = false;
 
   stanjeRef.onSnapshot(snap=>{ stanje = snap.data(); crtaj(); });
   document.addEventListener('nazivPromijenjen', ()=>{ if(stanje && !uredjivanje) crtaj(); });
@@ -625,6 +625,7 @@ function pokreniNastavnika(){
   pitanjaRef.onSnapshot(snap=>{
     const d = snap.data() || {};
     sirovTekst = d.tekst || '';
+    izvorFajla = d.izvor || '';
     pitanja = parsirajPitanja(sirovTekst);
     poKrugu = d.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
     crtaj();
@@ -645,6 +646,7 @@ function pokreniNastavnika(){
   function crtajUreditor(){
     app.innerHTML = `<div class="wrap">
       <h1>📝 Uredi pitanja</h1>
+      <div id="uveziNaziv" style="margin:-6px 0 16px;font-size:1.15rem;font-weight:800"></div>
       <div class="btnrow">
         <label>Pitanja po krugu: <input id="poKruguInput" type="number" min="1" value="${poKrugu}" style="width:80px"></label>
         <span id="brojValidnih" style="color:var(--muted);font-weight:700"></span>
@@ -658,7 +660,6 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         <input type="file" id="uveziInput" accept=".txt,text/plain" style="display:none">
         <button class="btn danger" id="otkaziBtn">← Nazad bez snimanja</button>
       </div>
-      <div id="uveziNaziv" style="margin-top:12px;color:var(--muted);font-weight:700"></div>
     </div>`;
     const ta = document.getElementById('pitanjaText');
     function osvjeziBrojac(){
@@ -674,13 +675,28 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       document.getElementById('brojValidnih').textContent = `✓ ${parsed.length} validnih pitanja` +
         (problematicni.length>0 ? ` · ⚠ red(ovi) ${problematicni.join(', ')} nemaju '|' ili im nedostaje tekst/odgovor — biće preskočeni` : '');
     }
-    ta.oninput = osvjeziBrojac;
+    let uvezeniNaziv = '', uvezeniTekst = null;
+    function osvjeziNaziv(){
+      const el = document.getElementById('uveziNaziv');
+      if(uvezeniNaziv && ta.value === uvezeniTekst){
+        el.textContent = '📄 Aktuelni fajl: ' + uvezeniNaziv + (ta.value === sirovTekst ? '' : ' (još nije snimljeno)');
+      } else if(izvorFajla && ta.value === sirovTekst){
+        el.textContent = '📄 Aktuelni fajl: ' + izvorFajla;
+      } else if(ta.value !== sirovTekst){
+        el.textContent = '📄 Aktuelni fajl: — (pitanja su izmijenjena)';
+      } else el.textContent = '📄 Aktuelni fajl: nepoznat — uvezi fajl ponovo (⬆️ Uvezi) da se naziv zapamti';
+    }
+    ta.oninput = ()=>{ osvjeziBrojac(); osvjeziNaziv(); };
     osvjeziBrojac();
+    osvjeziNaziv();
 
     document.getElementById('otkaziBtn').onclick = ()=>{ uredjivanje=false; crtaj(); };
     document.getElementById('snimiBtn').onclick = async ()=>{
       const noviPoKrugu = parseInt(document.getElementById('poKruguInput').value)||PITANJA_PO_KRUGU_DEFAULT;
-      await pitanjaRef.set({tekst: ta.value, poKrugu: noviPoKrugu});
+      let izvor = '';
+      if(uvezeniNaziv && ta.value === uvezeniTekst) izvor = uvezeniNaziv;
+      else if(ta.value === sirovTekst) izvor = izvorFajla;
+      await pitanjaRef.set({tekst: ta.value, poKrugu: noviPoKrugu, izvor});
       uredjivanje=false;
     };
     document.getElementById('izvezBtn').onclick = ()=>{
@@ -696,7 +712,14 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       const file = e.target.files[0];
       if(!file) return;
       const reader = new FileReader();
-      reader.onload = ()=>{ ta.value = reader.result; osvjeziBrojac(); document.getElementById('uveziNaziv').textContent = '📄 Uvezeni fajl: ' + file.name; };
+      reader.onload = async ()=>{
+        ta.value = reader.result; uvezeniNaziv = file.name; uvezeniTekst = ta.value;
+        osvjeziBrojac(); osvjeziNaziv();
+        // uvoz se odmah snima: aktivna pitanja i naziv fajla uvijek idu zajedno
+        const poK = parseInt(document.getElementById('poKruguInput').value)||PITANJA_PO_KRUGU_DEFAULT;
+        try{ await pitanjaRef.set({tekst: ta.value, poKrugu: poK, izvor: file.name}); }
+        catch(err){ alert('Uvoz nije snimljen: ' + err.message); }
+      };
       reader.readAsText(file, 'UTF-8');
       e.target.value = '';
     };
@@ -740,7 +763,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       <button class="ps-start" id="startBtn" ${pitanja.length===0?'disabled':''}>▶ Pokreni pitanja</button>
       <div class="ps-donje">
         <button class="ps-sek-btn" id="urediBtn">📝 Uredi pitanja</button>
-        <button class="ps-sek-btn" id="novaIgraBtn" title="Briše odgovore i bodove, ekipe ostaju prijavljene">↺ Nova igra (ekipe ostaju)</button>
+        <button class="ps-sek-btn" id="novaIgraBtn" title="Briše odgovore i bodove. Ekipe (boje) i pitanja ostaju.">↺ Nova igra (ekipe ostaju)</button>
         <button class="ps-sek-btn" id="odjavaBtn">🔒 Odjava</button>
       </div>
     </div>`;
@@ -762,7 +785,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       location.href = location.pathname;
     };
     document.getElementById('novaIgraBtn').onclick = async ()=>{
-      if(!confirm('Obrisati sve odgovore i bodove? Ekipe (boje) ostaju prijavljene.')) return;
+      if(!confirm('Obrisati sve odgovore i bodove? Ekipe (boje) i pitanja ostaju.')) return;
       await resetKviza(true);
     };
     document.getElementById('startBtn').onclick = async ()=>{
