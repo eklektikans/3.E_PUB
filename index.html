@@ -789,10 +789,10 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
           <button class="ps-sek-btn" id="resetEkipaBtn" style="margin-top:2vh;width:100%" ${prij===0?'disabled':''}>↺ Reset ekipa</button>
         </section>
         <section class="ps-kartica">
-          <h3>Vrijeme za odgovor</h3>
+          <h3>Vrijeme za odgovor <span style="color:var(--pa);margin-left:6px">· sekunde</span></h3>
           <div class="ps-step">
             <button class="ps-kvadrat" id="tsecMinus" aria-label="Manje">−</button>
-            <div class="ps-sek"><input id="tsec" type="number" value="${sek0}" min="5"><small>sekundi</small></div>
+            <div class="ps-sek"><input id="tsec" type="number" value="${sek0}" min="5"></div>
             <button class="ps-kvadrat" id="tsecPlus" aria-label="Više">+</button>
           </div>
           <div class="ps-presets">${[20,30,45,60,90].map(v=>`<button class="ps-preset${v===sek0?' on':''}" data-v="${v}">${v}s</button>`).join('')}</div>
