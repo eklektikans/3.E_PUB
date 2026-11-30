@@ -41,6 +41,8 @@
   .ps-kvadrat { width:clamp(48px,6vh,60px); height:clamp(48px,6vh,60px); border-radius:14px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:1.8rem; font-weight:800; cursor:pointer; }
   .ps-kvadrat:hover { border-color:var(--pa); color:var(--pa); }
   .ps-sek { display:flex; flex-direction:column; align-items:center; }
+  .ps-step .ps-sek { flex:1 1 0; min-width:0; }
+  .ps-step .ps-sek input { width:100%; box-sizing:border-box; }
   .ps-sek input { width:5.2ch; text-align:center; font-size:clamp(2.4rem,5vw,3.6rem); font-weight:900; background:transparent; border:none; color:var(--text); font-family:inherit; -moz-appearance:textfield; }
   .ps-sek input::-webkit-outer-spin-button, .ps-sek input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   .ps-sek input:focus { outline:none; border-bottom:2px solid var(--pa); }
@@ -176,7 +178,8 @@
   .ek-timer.hitno { color:var(--bad-ink); border-color:var(--bad); box-shadow:0 0 0 .7vh rgba(248,113,113,.22), 0 1.6vh 4vh rgba(0,0,0,.3); animation:pulsT 1s infinite; }
   .ek-tbar { width:100%; height:1.5vh; border-radius:99px; background:var(--bg2); overflow:hidden; }
   .ek-tbar i { display:block; height:100%; width:100%; background:currentColor; border-radius:99px; transition:width 1s linear; }
-  .ek-sredina .ek-timer { font-size:calc(min(8vw,15vh) * var(--f,1)); }
+  .ek-sredina { padding-bottom:14vh; }
+  .ek-sredina .ek-timer { font-size:calc(min(5vw,10vh) * var(--f,1)); margin-top:7vh; padding:1.6vh 2.6vw 2vh; }
   .ek-lista { display:grid; gap:1.2vh; align-content:start; }
   .ek-ekipa { display:flex; align-items:center; gap:1vw; padding:1.1vh 1.2vw; border-radius:12px; background:var(--bg2); border-left:.9vw solid var(--border); font-size:calc(min(2.4vw,4.4vh) * var(--f,1)); }
   .ek-ekipa .ime { font-weight:800; }
@@ -524,6 +527,40 @@ async function resetKviza(zadrziEkipe){
   await stanjeRef.set({trenutnoPitanje:0, faza:'cekanje', timerSekunde:45, timerKraj:null, timerPauzaSekunde:null, pregledPitanje:1, krug:1});
 }
 
+async function spremiRezultate(){
+  const [pSnap, stSnap, odgSnap, timSnap] = await Promise.all([pitanjaRef.get(), stanjeRef.get(), odgovoriRef.get(), timoviRef.get()]);
+  const pd = pSnap.data() || {}, st = stSnap.data() || {}, tim = timSnap.data() || {};
+  const poK = pd.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
+  const brPit = parsirajPitanja(pd.tekst || '').length;
+  const krugova = Math.min(Math.max(1, Math.ceil(brPit / poK)), st.krug || 1);
+  const bod = {}, po = {};
+  BOJE.forEach(b=>{ bod[b.key] = 0; po[b.key] = {}; });
+  odgSnap.forEach(d=>{
+    const o = d.data(); if(!po[o.boja]) return;
+    const x = BODOVI[o.ocjena] || 0, k = Math.ceil(o.pitanje / poK);
+    bod[o.boja] += x; po[o.boja][k] = (po[o.boja][k] || 0) + x;
+  });
+  const lista = BOJE.filter(b=>tim[b.key]).map(b=>({...b, bod:bod[b.key], po:po[b.key]})).sort((a,b)=>b.bod-a.bod);
+  const dan = new Date();
+  const dd = String(dan.getDate()).padStart(2,'0') + '.' + String(dan.getMonth()+1).padStart(2,'0') + '.' + dan.getFullYear() + '.';
+  const iso = dan.getFullYear() + '-' + String(dan.getMonth()+1).padStart(2,'0') + '-' + String(dan.getDate()).padStart(2,'0');
+  let t = NAZIV_KVIZA + ' — rezultati\r\n';
+  t += 'Datum: ' + dd + '\r\n';
+  t += 'Fajl s pitanjima: ' + (pd.izvor || 'nepoznat') + '\r\n';
+  t += 'Odigrano krugova: ' + krugova + ' (po ' + poK + ' pitanja)\r\n\r\n';
+  if(!lista.length) t += 'Nema prijavljenih ekipa.\r\n';
+  lista.forEach((e,i)=>{
+    const det = Array.from({length:krugova}, (_,k)=>'R' + (k+1) + ': ' + (e.po[k+1]||0)).join(' · ');
+    t += (i+1) + '. ' + e.naziv + ' — ' + e.bod + ' bodova   (' + det + ')\r\n';
+  });
+  const ime = 'Rezultati_' + String(pd.izvor || 'kviz').replace(/\.txt$/i,'').replace(/[^\w\-.ČčĆćŽžŠšĐđ]+/g,'_') + '_' + iso + '.txt';
+  const blob = new Blob(['\ufeff' + t], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = ime;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
 if(ULOGA==='nastavnik'){
   const fsBtn = document.createElement('button');
   fsBtn.id = 'fsBtn';
@@ -759,6 +796,12 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
             <button class="ps-kvadrat" id="tsecPlus" aria-label="Više">+</button>
           </div>
           <div class="ps-presets">${[20,30,45,60,90].map(v=>`<button class="ps-preset${v===sek0?' on':''}" data-v="${v}">${v}s</button>`).join('')}</div>
+          <h3 style="margin-top:2.2vh">Pitanja po krugu <span style="color:var(--pa);margin-left:6px">· ${kr} ${kr===1?'krug':'kruga'}</span></h3>
+          <div class="ps-step">
+            <button class="ps-kvadrat" id="pkMinus" aria-label="Manje">−</button>
+            <div class="ps-sek"><input id="pkVal" type="number" value="${poKrugu}" min="1" max="${Math.max(1,pitanja.length)}"></div>
+            <button class="ps-kvadrat" id="pkPlus" aria-label="Više">+</button>
+          </div>
           <h3 style="margin-top:2.2vh">Ekran za projektor</h3>
           <a class="ps-link" href="?ekran=sve&zoni" target="_blank">🖥 Sve na jednom ekranu</a>
         </section>
@@ -777,6 +820,15 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
     document.getElementById('tsecPlus').onclick = ()=>postavi((parseInt(tsec.value)||45) + 5);
     document.querySelectorAll('.ps-preset').forEach(x=>x.onclick = ()=>postavi(x.dataset.v));
     tsec.addEventListener('change', ()=>postavi(tsec.value));
+    const pkVal = document.getElementById('pkVal');
+    const spremiPK = async v=>{
+      v = Math.max(1, Math.min(Math.max(1,pitanja.length), parseInt(v)||poKrugu));
+      pkVal.value = v;
+      if(v!==poKrugu) await pitanjaRef.update({poKrugu:v});
+    };
+    document.getElementById('pkMinus').onclick = ()=>spremiPK(poKrugu-1);
+    document.getElementById('pkPlus').onclick = ()=>spremiPK(poKrugu+1);
+    pkVal.onchange = ()=>spremiPK(pkVal.value);
     document.getElementById('urediBtn').onclick = ()=>{ uredjivanje=true; crtaj(); };
     document.getElementById('resetEkipaBtn').onclick = async ()=>{
       if(!confirm('Osloboditi sve boje? Ekipe će se morati ponovo prijaviti preko QR koda.')) return;
@@ -938,9 +990,15 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         <div class="btnrow">
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
           ${imaJosRundi ? `<button class="btn primary" id="sljedecaRundaBtn">▶ Pokreni Krug ${krugZavrsen+1}</button>` : ''}
+          ${imaJosRundi ? `<button class="btn success" id="zavrsiKvizBtn">🏆 Završi kviz (konačna rang lista)</button>` : ''}
         </div>
       </div>`;
       document.getElementById('natragBtn').onclick = ()=>upisiStanje({faza:'pregled'});
+      const btnZavrsi = document.getElementById('zavrsiKvizBtn');
+      if(btnZavrsi) btnZavrsi.onclick = ()=>{
+        if(!confirm('Završiti kviz poslije ' + krugZavrsen + '. kruga? Odmah se prikazuje konačna rang lista, a preostali krugovi se ne igraju.')) return;
+        upisiStanje({faza:'rang', otkriveno:0});
+      };
       const btnSljedeca = document.getElementById('sljedecaRundaBtn');
       if(btnSljedeca) btnSljedeca.onclick = ()=>upisiStanje({
         trenutnoPitanje: krajRunde+1, faza:'aktivno', krug: krugZavrsen+1, timerKraj:null, timerPauzaSekunde:null
@@ -965,7 +1023,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       app.innerHTML = `<div class="wrap"><h1>🏆 Konačna rang lista</h1>
         <div class="btnrow" style="justify-content:center"><button class="btn primary" id="otkrijBtn" ${otk>=brPrijavljenih?'disabled':''}>🎬 Otkrij sljedeće na projektoru (${Math.min(otk,brPrijavljenih)}/${brPrijavljenih})</button><button class="btn" id="otkrijSveBtn" ${otk>=brPrijavljenih?'disabled':''}>Otkrij sve</button></div>
         ${lista.map((t,i)=>{
-          const detaljno = Array.from({length:brKrugova()}, (_,k)=>`R${k+1}: ${t.bodPoKrugu[k+1]||0}`).join(' · ');
+          const detaljno = Array.from({length:Math.min(brKrugova(), stanje.krug||brKrugova())}, (_,k)=>`R${k+1}: ${t.bodPoKrugu[k+1]||0}`).join(' · ');
           return `<div class="rangred" style="background:${t.hex};color:${tamnoText(t.key)};flex-direction:column;align-items:flex-start;gap:4px">
             <div><span class="mjesto">${i+1}.</span> ${t.naziv} — <b>${t.bod} bodova</b></div>
             <div style="font-weight:600;font-size:.95rem;opacity:.85">${detaljno}</div>
@@ -973,11 +1031,13 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         }).join('')}
         <div class="btnrow">
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
+          <button class="btn success" id="spremiBtn">💾 Spremi rezultate (.txt)</button>
           <button class="btn" id="pocetakBtn">⟲ Povratak na početak kviza</button>
         </div>
       </div>`;
       document.getElementById('natragBtn').onclick = ()=>upisiStanje({faza:'pregled'});
       document.getElementById('pocetakBtn').onclick = ()=>upisiStanje({faza:'cekanje'});
+      document.getElementById('spremiBtn').onclick = ()=>spremiRezultate();
       document.getElementById('otkrijBtn').onclick = ()=>upisiStanje({otkriveno:Math.min(brPrijavljenih, otk+1)});
       document.getElementById('otkrijSveBtn').onclick = ()=>upisiStanje({otkriveno:brPrijavljenih});
     });
@@ -1233,11 +1293,14 @@ function pokreniEkran(tip){
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
       if(krug < brKrugova()) dugme('sljedeci', `▶ Pokreni ${krug+1}. krug`, 'primary',
         ()=>upd({trenutnoPitanje:krug*poKrugu+1, faza:'aktivno', krug:krug+1, timerKraj:null, timerPauzaSekunde:null}));
+      if(krug < brKrugova()) dugme('zavrsiKviz', '🏆 Završi kviz', 'success',
+        ()=>{ if(confirm('Završiti kviz poslije ' + krug + '. kruga? Odmah se prikazuje konačna rang lista, a preostali krugovi se ne igraju.')) upd({faza:'rang', otkriveno:0}); });
     } else if(f==='rang'){
       const Nt = prijavljene().length, otk = stanje.otkriveno==null ? Nt : stanje.otkriveno;
       dugme('otkrij', otk>=Nt ? '🎬 Sve otkriveno' : `🎬 Otkrij sljedeće (${otk}/${Nt})`, 'primary', ()=>upd({otkriveno:Math.min(Nt,otk+1)}), otk>=Nt);
       dugme('otkrijSve', 'Otkrij sve', '', ()=>upd({otkriveno:Nt}), otk>=Nt);
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
+      dugme('spremi', '💾 Spremi rezultate', 'success', ()=>spremiRezultate());
       dugme('pocetak', '⟲ Povratak na početak', '', ()=>upd({faza:'cekanje'}));
     }
 
