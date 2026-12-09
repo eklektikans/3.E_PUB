@@ -560,7 +560,8 @@ async function resetKviza(zadrziEkipe){
   await stanjeRef.set({trenutnoPitanje:0, faza:'cekanje', timerSekunde:45, timerKraj:null, timerPauzaSekunde:null, pregledPitanje:1, krug:1});
 }
 
-async function spremiRezultate(){
+async function spremiRezultate(format){
+  format = format === 'csv' ? 'csv' : 'txt';
   const [pSnap, stSnap, odgSnap, timSnap] = await Promise.all([pitanjaRef.get(), stanjeRef.get(), odgovoriRef.get(), timoviRef.get()]);
   const pd = pSnap.data() || {}, st = stSnap.data() || {}, tim = timSnap.data() || {};
   azurirajBoje(tim);
@@ -587,8 +588,23 @@ async function spremiRezultate(){
     const det = Array.from({length:krugova}, (_,k)=>'R' + (k+1) + ': ' + (e.po[k+1]||0)).join(' · ');
     t += (i+1) + '. ' + String(e.naziv).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&') + ' — ' + e.bod + ' bodova   (' + det + ')\r\n';
   });
-  const ime = 'Rezultati_' + String(pd.izvor || 'kviz').replace(/\.txt$/i,'').replace(/[^\w\-.ČčĆćŽžŠšĐđ]+/g,'_') + '_' + iso + '.txt';
-  const blob = new Blob(['\ufeff' + t], {type:'text/plain;charset=utf-8'});
+  const osnovaImena = 'Rezultati_' + String(pd.izvor || 'kviz').replace(/\.txt$/i,'').replace(/[^\w\-.ČčĆćŽžŠšĐđ]+/g,'_') + '_' + iso;
+  let ime = osnovaImena + '.txt', sadrzaj = t, mime = 'text/plain;charset=utf-8';
+  if(format === 'csv'){
+    // tačka-zarez kao separator (Excel u BiH/HR/RS ga očekuje), UTF-8 s BOM-om zbog č, ć, š, đ, ž
+    const cel = v=>'"' + String(v).replace(/"/g,'""') + '"';
+    const ime2 = n=>String(n).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+    const zag = ['Mjesto','Ime / ekipa','Vrsta','Ukupno bodova'].concat(Array.from({length:krugova}, (_,k)=>'Krug ' + (k+1)));
+    const redovi = [zag.map(cel).join(';')];
+    let rang = 0, prev = null;
+    lista.forEach((e,i)=>{
+      if(e.bod !== prev){ rang = i+1; prev = e.bod; }
+      const r = [rang, ime2(e.naziv), e.ucenik ? 'Pojedinac' : 'Ekipa', e.bod].concat(Array.from({length:krugova}, (_,k)=>e.po[k+1]||0));
+      redovi.push(r.map((v,j)=> (j===1||j===2) ? cel(v) : v).join(';'));
+    });
+    ime = osnovaImena + '.csv'; sadrzaj = redovi.join('\r\n') + '\r\n'; mime = 'text/csv;charset=utf-8';
+  }
+  const blob = new Blob(['\ufeff' + sadrzaj], {type:mime});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = ime;
   document.body.appendChild(a); a.click(); a.remove();
@@ -1069,12 +1085,14 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         <div class="btnrow">
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
           <button class="btn success" id="spremiBtn">💾 Spremi rezultate (.txt)</button>
+          <button class="btn success" id="spremiCsvBtn">📊 Spremi rezultate (.csv)</button>
           <button class="btn" id="pocetakBtn">⟲ Povratak na početak kviza</button>
         </div>
       </div>`;
       document.getElementById('natragBtn').onclick = ()=>upisiStanje({faza:'pregled'});
       document.getElementById('pocetakBtn').onclick = ()=>upisiStanje({faza:'cekanje'});
-      document.getElementById('spremiBtn').onclick = ()=>spremiRezultate();
+      document.getElementById('spremiBtn').onclick = ()=>spremiRezultate('txt');
+      document.getElementById('spremiCsvBtn').onclick = ()=>spremiRezultate('csv');
       document.getElementById('otkrijBtn').onclick = ()=>upisiStanje({otkriveno:Math.min(brPrijavljenih, otk+1)});
       document.getElementById('otkrijSveBtn').onclick = ()=>upisiStanje({otkriveno:brPrijavljenih});
     });
@@ -1128,6 +1146,7 @@ function pokreniEkran(tip){
   odgovoriRef.onSnapshot(s=>{ odgovori = s.docs.map(d=>({id:d.id, ...d.data()})); crtaj(); });
 
   const prijavljene = ()=>BOJE.filter(b=>timovi[b.key]);
+  const pojedinacno = ()=>{ const t = prijavljene(); return t.length>0 && t.every(b=>b.ucenik); };
   const ZNAK = {tacno:'✓', pola:'±', netacno:'✗'};
   const gustoL = n=> n>12 ? 'class="ek-lista gusto" style="grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat('+Math.ceil(n/2)+',auto)"' : 'class="ek-lista"';
 
@@ -1153,7 +1172,7 @@ function pokreniEkran(tip){
     const n = f==='pregled' ? (stanje.pregledPitanje||1) : stanje.trenutnoPitanje;
     const p = pitanja.find(x=>x.broj===n);
     return oznake(n) +
-      `<div class="ek-pitanje">${p ? p.tekst : ''}</div>` +
+      (pojedinacno() ? `<div class="ek-uputa">📱 Pitanje se prikazuje na telefonu</div>` : `<div class="ek-pitanje">${p ? p.tekst : ''}</div>`) +
       (f==='aktivno' && p && p.povezi ? `<div class="ek-uputa">🔗 Poveži: upiši 4 pojma odvojena zarezom</div>` : '') +
       (f==='aktivno' && p && p.dva ? `<div class="ek-uputa">2️⃣ Traže se DVA odgovora: upiši ih odvojene zarezom</div>` : '') +
       (f==='aktivno' && p && p.tri ? `<div class="ek-uputa">3️⃣ Traže se TRI odgovora: upiši ih odvojene zarezom</div>` : '') +
@@ -1338,7 +1357,8 @@ function pokreniEkran(tip){
       dugme('otkrij', otk>=Nt ? '🎬 Sve otkriveno' : `🎬 Otkrij sljedeće (${otk}/${Nt})`, 'primary', ()=>upd({otkriveno:Math.min(Nt,otk+1)}), otk>=Nt);
       dugme('otkrijSve', 'Otkrij sve', '', ()=>upd({otkriveno:Nt}), otk>=Nt);
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
-      dugme('spremi', '💾 Spremi rezultate', 'success', ()=>spremiRezultate());
+      dugme('spremi', '💾 Spremi (.txt)', 'success', ()=>spremiRezultate('txt'));
+      dugme('spremiCsv', '📊 Spremi (.csv)', 'success', ()=>spremiRezultate('csv'));
       dugme('pocetak', '⟲ Povratak na početak', '', ()=>upd({faza:'cekanje'}));
     }
 
@@ -1355,6 +1375,7 @@ function pokreniEkran(tip){
     if(!stanje){ app.innerHTML = '<div class="ek-jedan"><div class="ek-centar ek-naslov">Učitavanje…</div></div>'; return; }
     if(stanje.faza!=='rang') zadnjeOtk = null;
     if(stanje.faza==='rang' && (tip==='sve' || tip==='rezultati')) app.innerHTML = `<div class="ek-jedan">${viewOtkrivanje()}</div>`;
+    else if(tip==='pitanje' && pojedinacno() && stanje.faza==='aktivno') app.innerHTML = `<div class="ek-jedan">${oznake(stanje.trenutnoPitanje)}${viewOdgovori()}</div>`;
     else if(tip==='pitanje') app.innerHTML = `<div class="ek-jedan ek-sredina">${viewPitanje()}</div>`;
     else if(tip==='odgovori') app.innerHTML = `<div class="ek-jedan">${viewOdgovori()}</div>`;
     else if(tip==='rezultati') app.innerHTML = `<div class="ek-jedan">${viewRezultati()}</div>`;
