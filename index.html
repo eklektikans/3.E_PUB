@@ -1559,8 +1559,8 @@ function pokreniEkipu(){
     if(!stanje){ app.innerHTML='Učitavanje...'; return; }
     modPrijave = modIgre(stanje)==='pojedinacno' ? 'ucenik' : 'ekipa';
     if(modPrijave==='ucenik' && document.getElementById('imeInp')){ osvjeziBrojUc(); return; }
-    app.innerHTML = `<div class="wrap"><div class="bb-head"><img class="bb-logo" src="${LOGO_SRC}" alt=""><span class="bb-pod">${modPrijave==='ucenik'?'Upiši svoje ime':'Odaberi boju ekipe'}</span></div>
-      ${modPrijave==='ucenik' ? `<div class="imeform" id="imeForma"><input id="imeInp" type="text" maxlength="24" placeholder="Tvoje ime" autocomplete="off" autocapitalize="words" value="${escapeHtml(unesenoIme).replace(/"/g,'&quot;')}"><div id="imeGreska"></div><button class="btn success" id="imeBtn">Prijavi se</button><p class="imehint" id="imeBroj"></p>` : `<div class="bojegrid">
+    app.innerHTML = `<div class="wrap"><div class="bb-head"><img class="bb-logo" src="${LOGO_SRC}" alt=""><span class="bb-pod">${modPrijave==='ucenik'?'POJEDINAČNO':'Odaberi boju ekipe'}</span></div>
+      ${modPrijave==='ucenik' ? `<div class="imeform" id="imeForma"><input id="imeInp" type="text" maxlength="24" placeholder="Upiši ime" autocomplete="off" autocapitalize="words" value="${escapeHtml(unesenoIme).replace(/"/g,'&quot;')}"><div id="imeGreska"></div><button class="btn success" id="imeBtn">Prijavi se</button><p class="imehint" id="imeBroj"></p>` : `<div class="bojegrid">
       ${BOJE_OSNOVNE.map(b=>`<button class="bojebtn" style="background:${b.hex};color:${tamnoText(b.key)}" data-k="${b.key}" ${t[b.key]?'disabled':''}>${b.naziv}${t[b.key]?' (zauzeto)':''}</button>`).join('')}
     `}</div></div>`;
     if(modPrijave==='ucenik') vezistiImeForma();
