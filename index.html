@@ -52,8 +52,10 @@
   .ps-sek input:focus { outline:none; border-bottom:2px solid var(--pa); }
   .ps-sek small { color:var(--muted); font-weight:700; }
   .ps-presets { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:.8vh; }
-  .ps-preset { padding:.8vh 14px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted); font-weight:700; cursor:pointer; font-family:inherit; }
-  .ps-preset.on, .ps-preset:hover { border-color:var(--pa); color:var(--pa); }
+  .ps-preset, .ps-izvb { padding:.8vh 14px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted); font-weight:700; cursor:pointer; font-family:inherit; }
+  .ps-preset.on, .ps-preset:hover, .ps-izvb.on, .ps-izvb:hover { border-color:var(--pa); color:var(--pa); }
+  .ps-izvb.on { background:var(--gold-dim); }
+  .ps-izvinfo { text-align:center; opacity:.8; margin-top:.8vh; font-size:.9rem; display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; }
   .ps-ap { padding:.8vh 14px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted); font-weight:700; cursor:pointer; font-family:inherit; }
   .ps-ap.on, .ps-ap:hover { border-color:var(--pa); color:var(--pa); }
   .ps-ap.on { background:var(--gold-dim); }
@@ -496,6 +498,49 @@ function parsirajPitanja(sirovoTekst){
   });
   return rezultat;
 }
+
+// ---- IZVLAČENJE PITANJA IZ BAZE ----
+// Baza (d.tekst) ostaje cijela. U istom dokumentu se čuva izvlačenje:
+//   izvlacenje  = redni brojevi pitanja iz baze, onim redoslijedom kojim idu u igru
+//   nasumicno   = true -> haos, false -> redom
+//   brojIgra    = koliko pitanja ulazi u igru (nema ga = sva)
+//   neponavljaj = true -> iduća igra bira iz pitanja koja još nisu bila u igri
+//   iskoristena = redni brojevi pitanja koja su već bila u igri
+// Svi ekrani (nastavnik, ekipe, projektor, autoplay) zovu pitanjaZaIgru(d) pa vide istu skraćenu listu.
+function pitanjaZaIgru(d){
+  const sva = parsirajPitanja((d && d.tekst) || '');
+  const iz = d && Array.isArray(d.izvlacenje) ? d.izvlacenje : null;
+  if(!iz || !iz.length) return sva;
+  const out = [];
+  iz.forEach(n=>{
+    const p = sva[n-1];
+    if(p) out.push(Object.assign({}, p, {broj: out.length+1, original: n}));
+  });
+  return out.length ? out : sva;
+}
+function promijesaj(niz){
+  const a = niz.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function neponavljajAktivno(d, ukupno){
+  const broj = Math.max(1, Math.min(ukupno, parseInt(d && d.brojIgra) || ukupno));
+  return !!(d && d.neponavljaj) && broj < ukupno;
+}
+function izracunajIzvlacenje(ukupno, d){
+  const svi = []; for(let i=1;i<=ukupno;i++) svi.push(i);
+  const broj = Math.max(1, Math.min(ukupno, parseInt(d.brojIgra) || ukupno));
+  const nas = !!d.nasumicno;
+  const iskor = (Array.isArray(d.iskoristena) ? d.iskoristena : []).filter(n=>n>=1 && n<=ukupno).sort((a,b)=>a-b);
+  const izaberi = (pool,k)=> (nas ? promijesaj(pool) : pool.slice()).slice(0,k);
+  if(!neponavljajAktivno(d, ukupno)) return izaberi(svi, broj);
+  const slobodna = svi.filter(n=>!iskor.includes(n));
+  if(slobodna.length >= broj) return izaberi(slobodna, broj);
+  // preostalo je manje neiskorištenih nego što treba: uzmi sva preostala i dopuni iz već korištenih (novi ciklus)
+  const dop = izaberi(iskor, broj - slobodna.length);
+  const lista = slobodna.concat(dop);
+  return nas ? promijesaj(lista) : lista;
+}
 function escapeHtml(str){
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
@@ -651,7 +696,7 @@ async function spremiRezultate(format){
   const pd = pSnap.data() || {}, st = stSnap.data() || {}, tim = timSnap.data() || {};
   azurirajBoje(tim);
   const poK = pd.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
-  const brPit = parsirajPitanja(pd.tekst || '').length;
+  const brPit = pitanjaZaIgru(pd).length;
   const krugova = Math.min(Math.max(1, Math.ceil(brPit / poK)), st.krug || 1);
   const bod = {}, po = {};
   BOJE.forEach(b=>{ bod[b.key] = 0; po[b.key] = {}; });
@@ -753,7 +798,7 @@ function pokreniNaslovnu(){
 
 // ============================= NASTAVNIK =============================
 function pokreniNastavnika(){
-  let pitanja = [], sirovTekst = '', izvorFajla = '', poKrugu = PITANJA_PO_KRUGU_DEFAULT, stanje = null, pregledUnsub = null, uredjivanje = false;
+  let pitanjaDoc = {}, pitanja = [], sirovTekst = '', izvorFajla = '', poKrugu = PITANJA_PO_KRUGU_DEFAULT, stanje = null, pregledUnsub = null, uredjivanje = false;
 
   stanjeRef.onSnapshot(snap=>{ stanje = snap.data(); crtaj(); });
   document.addEventListener('nazivPromijenjen', ()=>{ if(stanje && !uredjivanje) crtaj(); });
@@ -763,12 +808,42 @@ function pokreniNastavnika(){
     const d = snap.data() || {};
     sirovTekst = d.tekst || '';
     izvorFajla = d.izvor || '';
-    pitanja = parsirajPitanja(sirovTekst);
+    pitanjaDoc = d;
+    pitanja = pitanjaZaIgru(d);
     poKrugu = d.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
     crtaj();
   });
 
   function brKrugova(){ return Math.max(1, Math.ceil(pitanja.length / poKrugu)); }
+
+  // ---- izvlačenje pitanja iz baze (mijenja se samo prije starta, u fazi čekanja) ----
+  function ukupnoUBazi(){ return parsirajPitanja(pitanjaDoc.tekst || '').length; }
+  async function primijeniIzvlacenje(patch){
+    const d = Object.assign({}, pitanjaDoc, patch);
+    const upd = Object.assign({}, patch, {izvlacenje: izracunajIzvlacenje(ukupnoUBazi(), d)});
+    await pitanjaRef.update(upd);
+  }
+  async function izvlacenjeSigurno(patch){
+    try{ await primijeniIzvlacenje(patch || {}); }
+    catch(err){ alert('Izvlačenje nije snimljeno: ' + err.message); }
+  }
+  // Pri startu igre pitanja iz skupa postaju "iskorištena" (samo ako je uključeno Ne ponavljaj)
+  async function oznaciIskoristena(){
+    const uk = ukupnoUBazi();
+    if(!neponavljajAktivno(pitanjaDoc, uk)) return;
+    const iskor = (Array.isArray(pitanjaDoc.iskoristena) ? pitanjaDoc.iskoristena : []).filter(n=>n>=1 && n<=uk);
+    const lista = Array.isArray(pitanjaDoc.izvlacenje) ? pitanjaDoc.izvlacenje : [];
+    if(!lista.length) return;
+    const noviCiklus = lista.some(n=>iskor.includes(n));
+    const nova = noviCiklus ? lista.slice() : Array.from(new Set(iskor.concat(lista)));
+    await pitanjaRef.update({iskoristena: nova});
+  }
+  // Ako nastavnik u uređivaču ne mijenja tekst, izvlačenje ostaje; ako ga mijenja, vraća se na "sva pitanja, redom"
+  function zadrziIzvlacenje(noviTekst){
+    const o = {};
+    if(noviTekst === sirovTekst) ['izvlacenje','nasumicno','brojIgra','neponavljaj','iskoristena'].forEach(k=>{ if(pitanjaDoc[k] !== undefined) o[k] = pitanjaDoc[k]; });
+    return o;
+  }
 
   // ---- uklanjanje ekipe / pojedinca koji ne igra ----
   function popisEkipa(){
@@ -919,7 +994,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       let izvor = '';
       if(uvezeniNaziv && ta.value === uvezeniTekst) izvor = uvezeniNaziv;
       else if(ta.value === sirovTekst) izvor = izvorFajla;
-      await pitanjaRef.set({tekst: ta.value, poKrugu: noviPoKrugu, izvor});
+      await pitanjaRef.set(Object.assign({tekst: ta.value, poKrugu: noviPoKrugu, izvor}, zadrziIzvlacenje(ta.value)));
       uredjivanje=false;
     };
     document.getElementById('izvezBtn').onclick = ()=>{
@@ -940,7 +1015,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         osvjeziBrojac(); osvjeziNaziv();
         // uvoz se odmah snima: aktivna pitanja i naziv fajla uvijek idu zajedno
         const poK = parseInt(document.getElementById('poKruguInput').value)||PITANJA_PO_KRUGU_DEFAULT;
-        try{ await pitanjaRef.set({tekst: ta.value, poKrugu: poK, izvor: file.name}); }
+        try{ await pitanjaRef.set(Object.assign({tekst: ta.value, poKrugu: poK, izvor: file.name}, zadrziIzvlacenje(ta.value))); }
         catch(err){ alert('Uvoz nije snimljen: ' + err.message); }
       };
       reader.readAsText(file, 'UTF-8');
@@ -957,12 +1032,18 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
     const kr = brKrugova();
     const pojed = modIgre(stanje)==='pojedinacno';
     const odab = modOdabran(stanje);
+    const ukupnoBaza = ukupnoUBazi();
+    const nas = !!pitanjaDoc.nasumicno;
+    const brIgra = pitanja.length;
+    const neponAkt = neponavljajAktivno(pitanjaDoc, ukupnoBaza);
+    const iskorN = (Array.isArray(pitanjaDoc.iskoristena) ? pitanjaDoc.iskoristena : []).filter(n=>n>=1 && n<=ukupnoBaza).length;
+    const preostaloN = ukupnoBaza - iskorN;
     app.innerHTML = `<div class="ps">
       <div class="ps-glava">
         <div class="ps-kicker">Nastavnički panel</div>
         <h1 class="ps-naslov">${escapeHtml(NAZIV_KVIZA)}</h1>
         <div class="ps-chips">
-          <span class="ps-chip">❓ <b>${pitanja.length}</b> ${pitanja.length===1?'pitanje':'pitanja'}</span>
+          <span class="ps-chip">❓ <b>${pitanja.length}</b> ${pitanja.length===1?'pitanje':'pitanja'}${ukupnoBaza>pitanja.length?` <small>(od ${ukupnoBaza})</small>`:''}</span>
           <span class="ps-chip">🔁 <b>${kr}</b> ${kr===1?'krug':'kruga'} × ${poKrugu}</span>
           ${!odab ? `<span class="ps-chip">⏳ Način igre nije odabran</span>` : pojed ? `<span class="ps-chip">🧑‍🎓 Solo <b>${ucen.length}</b></span>` : `<span class="ps-chip">👥 Teams <b>${prij} / ${BOJE_OSNOVNE.length}</b></span>`}
           <span class="ps-modmini"><button class="ps-modbtn${odab&&!pojed?' on':''}" data-mod="ekipno" title="Teams: pitanje na TV-u">👥 Teams</button><button class="ps-modbtn${odab&&pojed?' on':''}" data-mod="pojedinacno" title="Solo: pitanje na mobitelima">🧑‍🎓 Solo</button></span>
@@ -983,6 +1064,21 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
             <button class="ps-kvadrat" id="tsecPlus" aria-label="Više">+</button>
           </div>
           <div class="ps-presets">${[20,30,45,60,90].map(v=>`<button class="ps-preset${v===sek0?' on':''}" data-v="${v}">${v}s</button>`).join('')}</div>
+          ${ukupnoBaza>1 ? `<h3 style="margin-top:2.2vh">Pitanja u igri <span style="color:var(--pa);margin-left:6px">· ${brIgra} od ${ukupnoBaza}</span></h3>
+          <div class="ps-presets" style="margin-top:0">
+            <button class="ps-izvb${nas?'':' on'}" id="izvRed">Red</button>
+            <button class="ps-izvb${nas?' on':''}" id="izvHaos">🎲 Haos</button>
+          </div>
+          <div class="ps-step" style="margin-top:.8vh">
+            <button class="ps-kvadrat" id="izvMinus" aria-label="Manje">−</button>
+            <div class="ps-sek"><input id="izvBroj" type="number" value="${brIgra}" min="1" max="${ukupnoBaza}"></div>
+            <button class="ps-kvadrat" id="izvPlus" aria-label="Više">+</button>
+          </div>
+          <div class="ps-presets">
+            ${nas?`<button class="ps-izvb" id="izvPonovo" title="Izvuci novi nasumični set pitanja">🎲 Izvuci ponovo</button>`:''}
+            ${brIgra<ukupnoBaza?`<button class="ps-izvb${neponAkt?' on':''}" id="izvNepon" title="Sljedeća igra bira samo među pitanjima koja još nisu bila u igri">♻ Ne ponavljaj</button>`:''}
+          </div>
+          ${neponAkt?`<div class="ps-izvinfo"><span>Već korišteno: ${iskorN} od ${ukupnoBaza}${preostaloN<brIgra?' · preostalo je premalo, dopuna iz korištenih':''}</span>${iskorN?`<button class="ps-izvb" id="izvVrati">↺ Vrati sva pitanja u bazu</button>`:''}</div>`:''}` : ''}
           <h3 style="margin-top:2.2vh">Pitanja po krugu <span style="color:var(--pa);margin-left:6px">· ${kr} ${kr===1?'krug':'kruga'}</span></h3>
           <div class="ps-step">
             <button class="ps-kvadrat" id="pkMinus" aria-label="Manje">−</button>
@@ -1046,6 +1142,22 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
     document.getElementById('pkMinus').onclick = ()=>spremiPK(poKrugu-1);
     document.getElementById('pkPlus').onclick = ()=>spremiPK(poKrugu+1);
     pkVal.onchange = ()=>spremiPK(pkVal.value);
+    const izvEl = id=>document.getElementById(id);
+    if(izvEl('izvRed')){
+      izvEl('izvRed').onclick = ()=>{ if(nas) izvlacenjeSigurno({nasumicno:false}); };
+      izvEl('izvHaos').onclick = ()=>{ if(!nas) izvlacenjeSigurno({nasumicno:true}); };
+      const postaviBroj = v=>{
+        v = Math.max(1, Math.min(ukupnoBaza, parseInt(v) || brIgra));
+        izvEl('izvBroj').value = v;
+        if(v !== brIgra) izvlacenjeSigurno({brojIgra:v});
+      };
+      izvEl('izvMinus').onclick = ()=>postaviBroj(brIgra-1);
+      izvEl('izvPlus').onclick = ()=>postaviBroj(brIgra+1);
+      izvEl('izvBroj').onchange = ()=>postaviBroj(izvEl('izvBroj').value);
+      if(izvEl('izvPonovo')) izvEl('izvPonovo').onclick = ()=>izvlacenjeSigurno({});
+      if(izvEl('izvNepon')) izvEl('izvNepon').onclick = ()=>izvlacenjeSigurno({neponavljaj: !pitanjaDoc.neponavljaj});
+      if(izvEl('izvVrati')) izvEl('izvVrati').onclick = ()=>izvlacenjeSigurno({iskoristena: []});
+    }
     document.getElementById('urediBtn').onclick = ()=>{ uredjivanje=true; crtaj(); };
     document.querySelectorAll('.ps-modbtn').forEach(b=>b.onclick = async ()=>{
       const novi = b.dataset.mod;
@@ -1070,9 +1182,11 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
     document.getElementById('novaIgraBtn').onclick = async ()=>{
       if(!confirm('Obrisati sve odgovore i bodove? Ekipe (boje) i pitanja ostaju.')) return;
       await resetKviza(true);
+      if(pitanjaDoc.nasumicno || neponavljajAktivno(pitanjaDoc, ukupnoUBazi())) await izvlacenjeSigurno({});
     };
     document.getElementById('startBtn').onclick = async ()=>{
       const sek = parseInt(tsec.value)||45;
+      try{ await oznaciIskoristena(); }catch(err){ console.error(err); }
       await upisiStanje({trenutnoPitanje:1, faza:'aktivno', timerSekunde:sek, timerKraj: autoUnos ? Date.now()+sek*1000 : null, timerPauzaSekunde:null, krug:1, autoplay:autoUnos, autoPauza:autoPauzaUnos});
     };
   }
@@ -1356,7 +1470,7 @@ function pokreniEkran(tip){
   timoviRef.onSnapshot(s=>{ timovi = s.data() || {}; azurirajBoje(timovi); crtaj(); });
   pitanjaRef.onSnapshot(s=>{
     const d = s.data() || {};
-    pitanja = parsirajPitanja(d.tekst || '');
+    pitanja = pitanjaZaIgru(d);
     poKrugu = d.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
     crtaj();
   });
@@ -1647,7 +1761,7 @@ function pokreniEkipu(){
   document.addEventListener('nazivPromijenjen', ()=>{ if(!mojaBoja) crtaj(); });
   pitanjaRef.onSnapshot(snap=>{
     const d = snap.data() || {};
-    pitanja = parsirajPitanja(d.tekst || '');
+    pitanja = pitanjaZaIgru(d);
     poKrugu = d.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
     crtaj();
   });
@@ -1963,7 +2077,7 @@ stanjeRef.onSnapshot(function(s){ STANJE_ZADNJE = s.data(); });
 var AP = {uk:0, poKrugu:PITANJA_PO_KRUGU_DEFAULT, busy:false};
 pitanjaRef.onSnapshot(function(s){
   var d = s.data() || {};
-  AP.uk = parsirajPitanja(d.tekst || '').length;
+  AP.uk = pitanjaZaIgru(d).length;
   AP.poKrugu = d.poKrugu || PITANJA_PO_KRUGU_DEFAULT;
 });
 function autoplayTick(){
