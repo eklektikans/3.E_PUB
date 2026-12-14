@@ -167,6 +167,24 @@
   .rangred { padding:18px 24px; border-radius:12px; margin-bottom:10px; font-size:1.3rem; font-weight:700; display:flex; align-items:center; gap:14px; font-family:'Inter',sans-serif; box-shadow:0 8px 18px rgba(0,0,0,.3); }
   .rangred.mojtim { outline:4px solid var(--gold); }
   .mjesto { font-weight:900; width:36px; }
+  /* nastavnički panel: kompaktan raspored aktivnog pitanja */
+  .ap-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin:6px auto 14px;max-width:1000px;text-align:left}
+  .ap-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+  .ap-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+  .ap-lbl{font:800 .75rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .ap-br{font-weight:900;font-size:1.35rem}
+  .ap-chips{display:flex;flex-wrap:wrap;gap:8px;font-size:.95rem}
+  .ap-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:2px solid;font-weight:700;font-size:.85rem}
+  .ap-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ap-row .btn,.ap-acts .btn,.ap-dno .btn{margin:0}
+  .ap-row #startTimerBtn{flex:1;justify-content:center}
+  .ap-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .ap-mali{padding:8px 14px !important;font-size:.9rem !important}
+  .ap-sek{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:.9rem}
+  .ap-hd .timer{font-size:1.5rem;margin:0;padding:2px 12px;border-width:2px;width:auto;box-shadow:none}
+  .ap-dno{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto}
+  .ap-tacan{max-width:1000px;margin:12px auto 0;padding:12px 16px;border:1px dashed var(--border);border-radius:12px;color:var(--text);text-align:center}
+  @media(max-width:720px){.ap-grid{grid-template-columns:1fr}.ap-dno{justify-content:center}}
   details.odgovor-ref { margin-bottom:18px; color:var(--muted); font-size:1.05rem; }
   details.odgovor-ref summary { cursor:pointer; }
   #eclFooter { text-align:center; color:var(--muted); font-size:.85rem; font-weight:600; letter-spacing:.03em; padding:28px 0 4px; opacity:.85; }
@@ -787,11 +805,60 @@ function pokreniNastavnika(){
     }catch(e){ alert('Uklanjanje nije uspjelo: ' + e.message); }
   }
 
+  // ---- uživo: ko je odgovorio na aktivno pitanje (samo nastavnik, bez izmjena u bazi) ----
+  let uzivoUnsub = null, uzivoP = null, uzivoOdg = [], uzivoTekst = false;
+  function uzivoStop(){ if(uzivoUnsub){ uzivoUnsub(); uzivoUnsub = null; } uzivoP = null; uzivoOdg = []; }
+  function uzivoStart(){
+    if(!stanje || stanje.faza!=='aktivno'){ uzivoStop(); return; }
+    const n = stanje.trenutnoPitanje;
+    if(uzivoUnsub && uzivoP===n) return;
+    uzivoStop(); uzivoP = n;
+    uzivoUnsub = odgovoriRef.where('pitanje','==',n).onSnapshot(sn=>{ uzivoOdg = sn.docs.map(d=>d.data()); osvjeziUzivo(); }, ()=>{});
+  }
+  function osvjeziUzivo(){
+    const brEl = document.getElementById('uzivoBr'); if(!brEl) return;
+    const pojed = modIgre(stanje)==='pojedinacno';
+    const lista = popisEkipa();
+    const mapa = {}; uzivoOdg.forEach(o=>{ mapa[o.boja] = o; });
+    const gotovi = lista.filter(e=>mapa[e.key]);
+    const cekaju = lista.filter(e=>!mapa[e.key]);
+    brEl.innerHTML = `${gotovi.length} <span style="color:var(--muted);font-weight:700;font-size:.95rem">/ ${lista.length} ${pojed?'prijavljenih':'ekipa'}</span>`;
+    const ch = document.getElementById('uzivoChips');
+    if(ch){
+      if(!lista.length) ch.innerHTML = '<span style="color:var(--muted)">Nema prijavljenih.</span>';
+      else if(!pojed) ch.innerHTML = lista.map(e=>{
+        const ok = !!mapa[e.key];
+        return `<span class="ap-chip" style="border-color:${e.hex};${ok?`background:${e.hex};color:#0b1220`:'color:var(--muted);opacity:.8'}">${ok?'✓ ':''}${escapeHtml(e.naziv)}</span>`;
+      }).join('');
+      else if(!cekaju.length) ch.innerHTML = '<span style="color:var(--ok-ink)">✓ Svi su odgovorili</span>';
+      else ch.innerHTML = `<span style="color:var(--muted)">Čekaju se: ${cekaju.slice(0,8).map(e=>escapeHtml(e.naziv)).join(', ')}${cekaju.length>8?` +${cekaju.length-8}`:''}</span>`;
+    }
+    const tb = document.getElementById('uzivoTekstBox');
+    if(tb){
+      tb.style.display = uzivoTekst ? 'block' : 'none';
+      if(uzivoTekst) tb.innerHTML = gotovi.length
+        ? gotovi.map(e=>`<div style="border-left:6px solid ${e.hex};background:var(--bg2);border-radius:8px;padding:6px 10px;margin:5px 0"><b>${escapeHtml(e.naziv)}</b>: ${escapeHtml(mapa[e.key].tekst||'')}</div>`).join('')
+        : '<div style="color:var(--muted)">Još nema odgovora.</div>';
+    }
+    const t = document.getElementById('uzivoTgl'); if(t) t.textContent = uzivoTekst ? '🙈 Sakrij tekst' : '👁 Prikaži tekst';
+    const eb = document.getElementById('ekipeBtnBr'); if(eb) eb.textContent = lista.length;
+  }
+
   function crtaj(){
     if(uredjivanje) return crtajUreditor();
     if(!stanje){ app.innerHTML='Učitavanje...'; return; }
     if(stanje.faza==='cekanje') return crtajPocetak();
-    if(stanje.faza==='aktivno'){ crtajAktivno(); return dodajEkipeUpr(); }
+    if(stanje.faza!=='aktivno') uzivoStop();
+    if(stanje.faza==='aktivno'){
+      crtajAktivno(); uzivoStart(); dodajEkipeUpr();
+      const kut = document.getElementById('ekipeUprLista'); const det = kut && kut.closest('details');
+      if(det){ det.open = true; det.style.display = 'none'; }
+      const tg = document.getElementById('uzivoTgl'); if(tg) tg.onclick = ()=>{ uzivoTekst = !uzivoTekst; osvjeziUzivo(); };
+      const eb = document.getElementById('ekipeBtn');
+      if(eb) eb.onclick = ()=>{ if(!det) return; const skriven = det.style.display==='none'; det.style.display = skriven ? 'block' : 'none'; if(skriven) det.scrollIntoView({behavior:'smooth',block:'nearest'}); };
+      osvjeziUzivo();
+      return;
+    }
     if(stanje.faza==='pregled'){ crtajPregled(); return dodajEkipeUpr(); }
     if(stanje.faza==='medjurang'){ crtajMedjurang(); return dodajEkipeUpr(); }
     if(stanje.faza==='rang') return crtajRang();
@@ -1029,24 +1096,46 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       ${p && p.povezi ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">🔗 Poveži: ekipe upisuju 4 pojma odvojena zarezom.</p>' : ''}
       ${p && p.dva ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">2️⃣ Traže se dva odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
       ${p && p.tri ? '<p style="font-size:1.45rem;font-weight:800;margin:12px 0;line-height:1.3">3️⃣ Traže se tri odgovora: ekipe ih upisuju odvojene zarezom.</p>' : ''}
-      ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
-        stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano — ${fmtT(stanje.timerPauzaSekunde)}</div>` : ''}
-      <details class="odgovor-ref"><summary>Prikaži tačan odgovor</summary>${p ? p.odgovor : ''}</details>
-      <div class="btnrow" style="justify-content:center">
-        <label>Vrijeme odgovora: <input id="tsec2" type="number" value="${stanje.timerSekunde}" min="5" style="width:80px"></label>
-        ${stanje.timerKraj ? `<button class="btn" id="pauzaTimerBtn">⏸ Pauziraj</button>` :
-          stanje.timerPauzaSekunde ? `<button class="btn" id="nastaviTimerBtn">▶ Nastavi (${stanje.timerPauzaSekunde}s)</button>` : ''}
-        <button class="btn ${stanje.timerKraj||stanje.timerPauzaSekunde ? '' : 'primary'}" id="startTimerBtn">▶ Pokreni novi tajmer</button>
+      <div class="ap-grid">
+        <div class="ap-card">
+          <div class="ap-hd"><span class="ap-lbl">Odgovori uživo</span><span class="ap-br" id="uzivoBr"></span></div>
+          <div class="ap-chips" id="uzivoChips"></div>
+          <div id="uzivoTekstBox" style="display:none;max-height:36vh;overflow:auto"></div>
+          <div class="ap-acts">
+            <button class="btn ap-mali" id="uzivoTgl">👁 Prikaži tekst</button>
+            <button class="btn ap-mali" id="ekipeBtn">👥 Ekipe (<span id="ekipeBtnBr">0</span>)</button>
+          </div>
+        </div>
+        <div class="ap-card">
+          <div class="ap-hd"><span class="ap-lbl">Tajmer i tok</span>
+            ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
+              stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ ${fmtT(stanje.timerPauzaSekunde)}</div>` : ''}
+          </div>
+          <div class="ap-row">
+            <label class="ap-sek">Vrijeme <input id="tsec2" type="number" value="${stanje.timerSekunde}" min="5" style="width:70px"> s</label>
+            ${stanje.timerKraj ? `<button class="btn" id="pauzaTimerBtn">⏸ Pauziraj</button>` :
+              stanje.timerPauzaSekunde ? `<button class="btn" id="nastaviTimerBtn">▶ Nastavi (${stanje.timerPauzaSekunde}s)</button>` : ''}
+            <button class="btn ${stanje.timerKraj||stanje.timerPauzaSekunde ? '' : 'primary'}" id="startTimerBtn">▶ Pokreni novi tajmer</button>
+          </div>
+          <div class="ap-row">
+            ${stanje.autoplay ? `<span class="oznaka-tip">⏭ AUTOPLAY UKLJUČEN</span><button class="btn" id="apIskljuciBtn">⏹ Isključi autoplay</button>` : `<button class="btn" id="apUkljuciBtn">⏭ Uključi autoplay</button>`}
+          </div>
+        </div>
       </div>
-      <div class="btnrow" style="justify-content:center">
-        ${stanje.autoplay ? `<span class="oznaka-tip">⏭ AUTOPLAY UKLJUČEN</span><button class="btn" id="apIskljuciBtn">⏹ Isključi autoplay</button>` : `<button class="btn" id="apUkljuciBtn">⏭ Uključi autoplay</button>`}
-      </div>
-      <div class="btnrow" style="justify-content:center">
+      <div class="ap-dno">
         ${imaPrethodno ? `<button class="btn" id="prevBtn">${brojUKrugu>1 ? '← Prethodno pitanje' : (krug>1 ? '← Nazad na međurezultat' : '← Nazad na početak')}</button>` : ''}
+        <button class="btn" id="tacanBtn">👁 Prikaži tačan odgovor</button>
         <button class="btn primary" id="nextBtn">${labelDugme}</button>
       </div>
+      <div class="ap-tacan" id="tacanBox" style="display:none">${p ? p.odgovor : ''}</div>
     </div>`;
     if(stanje.timerKraj) pokreniTimerPrikaz(stanje.timerKraj, 'timerNum');
+    const tacanBtn = document.getElementById('tacanBtn');
+    if(tacanBtn) tacanBtn.onclick = ()=>{
+      const bx = document.getElementById('tacanBox'); const otv = bx.style.display==='none';
+      bx.style.display = otv ? 'block' : 'none';
+      tacanBtn.textContent = otv ? '🙈 Sakrij tačan odgovor' : '👁 Prikaži tačan odgovor';
+    };
     document.getElementById('startTimerBtn').onclick = async ()=>{
       const sek = parseInt(document.getElementById('tsec2').value)||stanje.timerSekunde;
       await upisiStanje({timerSekunde:sek, timerKraj:Date.now()+sek*1000, timerPauzaSekunde:null});
