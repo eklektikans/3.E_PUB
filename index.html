@@ -405,6 +405,26 @@
   @media (prefers-reduced-motion:reduce){ .tackice-cek span { animation:none; opacity:1; } }
   body.rola-naslovna .dobrodosli{min-height:100vh;min-height:100svh}
   .pitanje-ucenik{font-size:1.25rem;font-weight:700;line-height:1.35;text-align:center;margin:14px 0;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--border)}
+  /* ===== MINI EKRAN ZA MOBITEL (?ekran=mini) ===== */
+  body.ekran.ekran-mini { height:auto; min-height:100vh; min-height:100svh; overflow:auto; padding:14px 12px 28px; }
+  .mini-wrap { max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+  .mini-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .mini-top .oznaka-krug, .mini-top .oznaka-pitanje, .mini-top .oznaka-tip { font-size:.92rem; padding:6px 13px; }
+  .mini-status-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 14px; }
+  .mini-timer { font-size:2rem; font-weight:900; color:var(--gold-ink); font-variant-numeric:tabular-nums; line-height:1; }
+  .mini-timer.mutan { color:var(--muted); }
+  .mini-timer.kraj { color:#fb923c; }
+  .mini-timer.hitno { color:var(--bad-ink); }
+  .mini-ap-badge { padding:6px 12px; border-radius:999px; font-weight:800; font-size:.86rem; background:var(--bg2); border:1px solid var(--border); color:var(--muted); }
+  .mini-ap-badge.on { background:var(--gold-dim); border-color:var(--gold); color:var(--gold-ink); }
+  .mini-kartica { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
+  .mini-lbl { font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .mini-pitanje { font-size:1.25rem; font-weight:800; line-height:1.32; color:var(--text); }
+  .mini-tacan { font-size:1.1rem; font-weight:800; color:var(--ok-ink); background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.35); border-radius:12px; padding:10px 12px; }
+  .mini-odg-lista { display:flex; flex-direction:column; gap:7px; }
+  .mini-odg-red { background:var(--bg2); border-left:5px solid var(--border); border-radius:10px; padding:9px 12px; font-size:1rem; line-height:1.3; overflow-wrap:anywhere; }
+  .mini-odg-red b { font-weight:800; }
+  .mini-prazno { color:var(--muted); font-size:.95rem; font-style:italic; }
 </style>
 
 
@@ -769,18 +789,19 @@ if(ULOGA==='nastavnik'){
   };
   document.body.appendChild(resetBtnGlobal);
 
-  // jedna mala ikona: otvara ekran za publiku (pitanje + tajmer)
+    // jedna mala ikona: otvara mini ekran za mobitel (autoplay pregled)
   const projBar = document.createElement('a');
   projBar.id = 'projBar';
-  projBar.href = location.pathname + '?ekran=pitanje';
+  projBar.href = location.pathname + '?ekran=mini';
   projBar.target = '_blank';
-  projBar.title = 'Otvori ekran za publiku (pitanje + tajmer)';
-  projBar.textContent = '🖥';
+  projBar.title = 'Otvori mini ekran za mobitel';
+  projBar.textContent = '📱';
   document.body.appendChild(projBar);
 
   pokreniNastavnika();
 } else if(ULOGA==='ekran'){
-  pokreniEkran(EKRAN);
+  pokreniEkran(EKRAN === 'pitanje' ? 'mini' : EKRAN);
+
 } else if(ULOGA==='naslovna'){
   pokreniNaslovnu();
 } else {
@@ -1493,7 +1514,7 @@ function pokreniEkran(tip){
     </div>`;
   }
 
-  function viewPitanje(){
+    function viewPitanjeZaSve(){
     const f = stanje.faza;
     if(f==='cekanje'){
       return `<div class="ek-centar"><div class="ek-pitanje" style="text-transform:uppercase;letter-spacing:.03em">${escapeHtml(NAZIV_KVIZA)}</div><div class="ek-tacan">Čeka se početak kviza…</div></div>`;
@@ -1507,11 +1528,122 @@ function pokreniEkran(tip){
       (f==='aktivno' && p && p.povezi ? `<div class="ek-uputa">🔗 Poveži: upiši 4 pojma odvojena zarezom</div>` : '') +
       (f==='aktivno' && p && p.dva ? `<div class="ek-uputa">2️⃣ Traže se DVA odgovora: upiši ih odvojene zarezom</div>` : '') +
       (f==='aktivno' && p && p.tri ? `<div class="ek-uputa">3️⃣ Traže se TRI odgovora: upiši ih odvojene zarezom</div>` : '') +
-      (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '') +
-      (tip==='pitanje' && f==='aktivno' ? (stanje.timerKraj ? `<div class="ek-timer"><span id="timerNum"></span><div class="ek-tbar"><i id="timerBar"></i></div></div>` :
-        stanje.timerPauzaSekunde ? `<div class="ek-timer mutan"><span>⏸ ${fmtT(stanje.timerPauzaSekunde)}</span><div class="ek-tbar"><i style="width:${Math.min(100, stanje.timerPauzaSekunde/Math.max(1,stanje.timerSekunde)*100)}%"></i></div></div>` :
-        `<div class="ek-timer mutan"><span>${fmtT(stanje.timerSekunde)}</span><div class="ek-tbar"><i style="width:100%"></i></div></div>`) : '');
+      (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '');
   }
+
+  function viewMini(){
+    const f = stanje.faza;
+    const tim = prijavljene();
+    const apOn = !!stanje.autoplay;
+    const apTekst = apOn ? `⏭ Autoplay UKLJ. (pauza ${stanje.autoPauza==null?3:stanje.autoPauza}s)` : '⏭ Autoplay ISKLJ.';
+
+    if(f==='cekanje'){
+      return `<div class="mini-wrap">
+        <div class="mini-status-bar">
+          <span class="mini-lbl">${escapeHtml(NAZIV_KVIZA)}</span>
+          <span class="mini-ap-badge${apOn?' on':''}">${apTekst}</span>
+        </div>
+        <div class="mini-kartica">
+          <div class="mini-lbl">Status igre</div>
+          <div class="mini-pitanje">Čeka se početak kviza…</div>
+          <div class="mini-prazno">Prijavljeno ${pojedinacno()?'učenika':'ekipa'}: <b>${tim.length}</b></div>
+        </div>
+      </div>`;
+    }
+
+        if(f==='rang'){
+      return `<div class="mini-wrap">
+        <div class="mini-status-bar">
+          <span class="mini-lbl">${escapeHtml(NAZIV_KVIZA)}</span>
+          <span class="mini-ap-badge${apOn?' on':''}">${apTekst}</span>
+        </div>
+        <div class="mini-kartica">
+          <div class="mini-lbl">Završetak</div>
+          <div class="mini-pitanje">🏁 Kviz je završen</div>
+          <div class="mini-prazno">Ovaj mini ekran služi za praćenje pitanja i odgovora uživo bez rang liste.</div>
+        </div>
+      </div>`;
+    }
+
+    if(f==='medjurang'){
+      const krugZavrsen = stanje.krug || 1;
+      const startP = (krugZavrsen - 1) * poKrugu + 1;
+      const krajP = Math.min(krugZavrsen * poKrugu, pitanja.length);
+      let krugKartice = '';
+      for(let bp = startP; bp <= krajP; bp++){
+        const pK = pitanja.find(x=>x.broj===bp);
+        const uK = ((bp - 1) % poKrugu) + 1;
+        const odgK = odgovori.filter(o=>o.pitanje===bp);
+        const redoviK = odgK.length
+          ? odgK.map(o=>{
+              const b = bojaByKey(o.boja);
+              return `<div class="mini-odg-red" style="border-left-color:${b.hex}"><b>${b.naziv}:</b> ${escapeHtml(o.tekst)}</div>`;
+            }).join('')
+          : `<div class="mini-prazno">Nema pristiglih odgovora.</div>`;
+        krugKartice += `<div class="mini-kartica">
+          <div class="mini-lbl">Pitanje ${uK} / ${poKrugu} (ukupno ${bp}/${pitanja.length})</div>
+          <div class="mini-pitanje" style="font-size:1.08rem">${pK ? pK.tekst : ''}</div>
+          ${pK ? `<div class="mini-tacan" style="font-size:.98rem">Tačan odgovor: ${pK.odgovor}</div>` : ''}
+          <div class="mini-lbl" style="margin-top:2px">Pristigli odgovori (${odgK.length})</div>
+          <div class="mini-odg-lista">${redoviK}</div>
+        </div>`;
+      }
+      return `<div class="mini-wrap">
+        <div class="mini-status-bar">
+          <span class="mini-lbl">${krugZavrsen}. krug završen — pregled odgovora</span>
+          <span class="mini-ap-badge${apOn?' on':''}">${apTekst}</span>
+        </div>
+        ${krugKartice || `<div class="mini-kartica"><div class="mini-prazno">Nema pitanja za ovaj krug.</div></div>`}
+      </div>`;
+    }
+
+    const n = f==='pregled' ? (stanje.pregledPitanje||1) : stanje.trenutnoPitanje;
+    const krug = stanje.krug || Math.ceil(n/poKrugu);
+    const u = ((n-1) % poKrugu) + 1;
+    const p = pitanja.find(x=>x.broj===n);
+    const odg = odgovori.filter(o=>o.pitanje===n);
+    const brOdg = tim.filter(b=>odg.some(o=>o.boja===b.key)).length;
+
+    const timerHtml = f!=='aktivno'
+      ? `<span class="mini-timer mutan">Pregled</span>`
+      : (stanje.timerKraj
+          ? `<span class="mini-timer">⏱ <span id="timerNum"></span></span>`
+          : (stanje.timerPauzaSekunde
+              ? `<span class="mini-timer mutan">⏸ ${fmtT(stanje.timerPauzaSekunde)}</span>`
+              : `<span class="mini-timer mutan">${fmtT(stanje.timerSekunde)}</span>`));
+
+    const listaOdgHtml = odg.length
+      ? odg.map(o=>{
+          const b = bojaByKey(o.boja);
+          return `<div class="mini-odg-red" style="border-left-color:${b.hex}"><b>${b.naziv}:</b> ${escapeHtml(o.tekst)}</div>`;
+        }).join('')
+      : `<div class="mini-prazno">Još nema pristiglih odgovora za ovo pitanje.</div>`;
+
+    return `<div class="mini-wrap">
+      <div class="mini-top">
+        <span class="oznaka-krug">${krug}. Krug</span>
+        <span class="oznaka-pitanje">Pitanje ${u} / ${poKrugu} (ukupno ${n}/${pitanja.length})</span>
+        ${p && p.povezi ? '<span class="oznaka-tip">Poveži: 4</span>' : ''}
+        ${p && p.dva ? '<span class="oznaka-tip">2 odgovora</span>' : ''}
+        ${p && p.tri ? '<span class="oznaka-tip">3 odgovora</span>' : ''}
+      </div>
+      <div class="mini-status-bar">
+        ${timerHtml}
+        <span class="mini-ap-badge${apOn?' on':''}">${apTekst}</span>
+      </div>
+      <div class="mini-kartica">
+        <div class="mini-lbl">Pitanje</div>
+        <div class="mini-pitanje">${p ? p.tekst : '(pitanje nije pronađeno)'}</div>
+        <div class="mini-lbl" style="margin-top:4px">Tačan odgovor</div>
+        <div class="mini-tacan">${p ? p.odgovor : '—'}</div>
+      </div>
+      <div class="mini-kartica">
+        <div class="mini-lbl">Pristigli odgovori (${brOdg} / ${tim.length} ${pojedinacno()?'učenika':'ekipa'})</div>
+        <div class="mini-odg-lista">${listaOdgHtml}</div>
+      </div>
+    </div>`;
+  }
+
 
   function viewOdgovori(){
     const f = stanje.faza, tim = prijavljene();
@@ -1717,16 +1849,16 @@ function pokreniEkran(tip){
     }
   }
 
-  function crtaj(){
+    function crtaj(){
     if(!stanje){ app.innerHTML = '<div class="ek-jedan"><div class="ek-centar ek-naslov">Učitavanje…</div></div>'; return; }
+    document.body.classList.toggle('ekran-mini', tip==='mini');
     if(stanje.faza!=='rang') zadnjeOtk = null;
-    if(stanje.faza==='rang' && (tip==='sve' || tip==='rezultati')) app.innerHTML = `<div class="ek-jedan">${viewOtkrivanje()}</div>`;
-    else if(tip==='pitanje' && pojedinacno() && stanje.faza==='aktivno') app.innerHTML = `<div class="ek-jedan">${oznake(stanje.trenutnoPitanje)}${viewOdgovori()}</div>`;
-    else if(tip==='pitanje') app.innerHTML = `<div class="ek-jedan ek-sredina">${viewPitanje()}</div>`;
+    if(tip==='mini') app.innerHTML = viewMini();
+    else if(stanje.faza==='rang' && (tip==='sve' || tip==='rezultati')) app.innerHTML = `<div class="ek-jedan">${viewOtkrivanje()}</div>`;
     else if(tip==='odgovori') app.innerHTML = `<div class="ek-jedan">${viewOdgovori()}</div>`;
     else if(tip==='rezultati') app.innerHTML = `<div class="ek-jedan">${viewRezultati()}</div>`;
     else app.innerHTML = `<div class="ek-sve">
-      <div class="ek-panel ek-gore">${viewPitanje()}</div>
+      <div class="ek-panel ek-gore">${viewPitanjeZaSve()}</div>
       <div class="ek-dolje">
         <div class="ek-panel">${viewOdgovori()}</div>
         <div class="ek-panel">${viewRezultati()}</div>
