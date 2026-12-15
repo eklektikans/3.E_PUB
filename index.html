@@ -1576,7 +1576,7 @@ function pokreniEkran(tip){
     const n = f==='pregled' ? (stanje.pregledPitanje||1) : stanje.trenutnoPitanje;
     const p = pitanja.find(x=>x.broj===n);
     return oznake(n) +
-      (pojedinacno() ? `<div class="ek-uputa">📱 Pitanje se prikazuje na telefonu</div>` : `<div class="ek-pitanje">${p ? p.tekst : ''}</div>`) +
+      (pojedinacno() && f!=='pregled' ? `<div class="ek-uputa">📱 Pitanje se prikazuje na telefonu</div>` : `<div class="ek-pitanje">${p ? p.tekst : ''}</div>`) +
       (f==='aktivno' && p && p.povezi ? `<div class="ek-uputa">🔗 Poveži: upiši 4 pojma odvojena zarezom</div>` : '') +
       (f==='aktivno' && p && p.dva ? `<div class="ek-uputa">2️⃣ Traže se DVA odgovora: upiši ih odvojene zarezom</div>` : '') +
       (f==='aktivno' && p && p.tri ? `<div class="ek-uputa">3️⃣ Traže se TRI odgovora: upiši ih odvojene zarezom</div>` : '') +
