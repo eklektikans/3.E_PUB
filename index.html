@@ -406,25 +406,46 @@
   body.rola-naslovna .dobrodosli{min-height:100vh;min-height:100svh}
   .pitanje-ucenik{font-size:1.25rem;font-weight:700;line-height:1.35;text-align:center;margin:14px 0;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--border)}
   /* ===== MINI EKRAN ZA MOBITEL (?ekran=mini) ===== */
-  body.ekran.ekran-mini { height:auto; min-height:100vh; min-height:100svh; overflow:auto; padding:14px 12px 28px; }
-  .mini-wrap { max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
-  .mini-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-  .mini-top .oznaka-krug, .mini-top .oznaka-pitanje, .mini-top .oznaka-tip { font-size:.92rem; padding:6px 13px; }
-  .mini-status-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 14px; }
-  .mini-timer { font-size:2rem; font-weight:900; color:var(--gold-ink); font-variant-numeric:tabular-nums; line-height:1; }
-  .mini-timer.mutan { color:var(--muted); }
+  html:has(body.ekran-mini), body.ekran.ekran-mini { overflow-x:hidden; }
+  body.ekran.ekran-mini { height:auto; min-height:100vh; min-height:100svh; overflow-y:auto; padding:12px 10px 28px; }
+  .mini-wrap { max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+  .mini-top { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+  .mini-top .oznaka-krug, .mini-top .oznaka-pitanje, .mini-top .oznaka-tip { font-size:.85rem; padding:5px 12px; }
+  .mini-status-bar { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 14px; }
+  .mini-timer { font-size:3rem; font-weight:900; color:var(--gold-ink); font-variant-numeric:tabular-nums; line-height:1; }
+  .mini-timer.mutan { color:var(--muted); font-size:2.4rem; }
   .mini-timer.kraj { color:#fb923c; }
   .mini-timer.hitno { color:var(--bad-ink); }
-  .mini-ap-badge { padding:6px 12px; border-radius:999px; font-weight:800; font-size:.86rem; background:var(--bg2); border:1px solid var(--border); color:var(--muted); }
+  .mini-ap-badge { padding:4px 12px; border-radius:999px; font-weight:800; font-size:.78rem; background:var(--bg2); border:1px solid var(--border); color:var(--muted); }
   .mini-ap-badge.on { background:var(--gold-dim); border-color:var(--gold); color:var(--gold-ink); }
-  .mini-kartica { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
-  .mini-lbl { font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-  .mini-pitanje { font-size:1.25rem; font-weight:800; line-height:1.32; color:var(--text); }
-  .mini-tacan { font-size:1.1rem; font-weight:800; color:var(--ok-ink); background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.35); border-radius:12px; padding:10px 12px; }
-  .mini-odg-lista { display:flex; flex-direction:column; gap:7px; }
-  .mini-odg-red { background:var(--bg2); border-left:5px solid var(--border); border-radius:10px; padding:9px 12px; font-size:1rem; line-height:1.3; overflow-wrap:anywhere; }
+  .mini-kartica { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .mini-lbl { font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .mini-pitanje { font-weight:800; line-height:1.3; color:var(--text); font-size:1.35rem; overflow-wrap:anywhere; }
+  .mini-pitanje.s1 { font-size:1.65rem; }
+  .mini-pitanje.s2 { font-size:1.35rem; }
+  .mini-pitanje.s3 { font-size:1.12rem; }
+  .mini-tacan { font-weight:800; color:var(--ok-ink); background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.35); border-radius:12px; padding:12px; font-size:1.2rem; overflow-wrap:anywhere; line-height:1.3; }
+  .mini-tacan.t1 { font-size:1.7rem; padding:14px 12px; }
+  .mini-tacan.t2 { font-size:1.35rem; }
+  .mini-tacan.t3 { font-size:1.1rem; }
+  .mini-broj { text-align:center; margin-top:6px; }
+  .mini-broj b { display:block; font-size:2.1rem; font-weight:900; color:var(--gold-ink); line-height:1; font-variant-numeric:tabular-nums; }
+  .mini-broj span { display:block; margin-top:4px; font-size:.78rem; color:var(--muted); }
+  .mini-odg-lista { display:flex; flex-direction:column; gap:8px; }
+  .mini-odg-red { background:var(--bg2); border-left:8px solid var(--border); border-radius:0; padding:12px; min-height:48px; font-size:1.1rem; line-height:1.3; overflow-wrap:anywhere; }
   .mini-odg-red b { font-weight:800; }
   .mini-prazno { color:var(--muted); font-size:.95rem; font-style:italic; }
+  .mini-rang-lista { display:flex; flex-direction:column; gap:8px; }
+  .mini-rang { display:flex; align-items:center; gap:10px; border-radius:12px; padding:14px 14px; font-size:1.3rem; font-weight:800; line-height:1.2; }
+  .mini-rang .mj { min-width:2.1rem; }
+  .mini-rang .ime { flex:1; overflow-wrap:anywhere; }
+  .mini-rang .bod { font-size:1.5rem; font-variant-numeric:tabular-nums; }
+  /* bočni panel s pristiglim odgovorima + sićušna oznaka na desnoj ivici */
+  .mini-panel { position:fixed; top:0; bottom:0; right:0; width:84%; max-width:420px; background:var(--card); border-left:1px solid var(--gold); z-index:30; transform:translateX(100%); transition:transform .25s ease; }
+  .mini-panel-in { height:100%; overflow-y:auto; padding:16px 12px 24px; box-sizing:border-box; }
+  .mini-panel.otvoren { transform:translateX(0); }
+  .mini-tab { position:absolute; left:-16px; top:50vh; margin-top:-22px; width:16px; height:44px; padding:0; display:flex; align-items:center; justify-content:center; background:var(--gold-dim); border:1px solid var(--gold); border-right:none; border-radius:8px 0 0 8px; color:var(--gold-ink); font-size:.8rem; line-height:1; opacity:.6; cursor:pointer; }
+  .mini-panel.otvoren .mini-tab { opacity:.9; }
 </style>
 
 
@@ -720,12 +741,26 @@ async function spremiRezultate(format){
   const krugova = Math.min(Math.max(1, Math.ceil(brPit / poK)), st.krug || 1);
   const bod = {}, po = {};
   BOJE.forEach(b=>{ bod[b.key] = 0; po[b.key] = {}; });
+  const sviOdg = [];
   odgSnap.forEach(d=>{
     const o = d.data(); if(!po[o.boja]) return;
+    sviOdg.push(o);
     const x = BODOVI[o.ocjena] || 0, k = Math.ceil(o.pitanje / poK);
     bod[o.boja] += x; po[o.boja][k] = (po[o.boja][k] || 0) + x;
   });
   const lista = BOJE.filter(b=>jeUcesnik(b,tim,st)).map(b=>({...b, bod:bod[b.key], po:po[b.key]})).sort((a,b)=>b.bod-a.bod);
+  // ----- detaljan pregled: za svako odigrano pitanje tačan odgovor i odgovor svake ekipe s ocjenom -----
+  const bezHtml = v=>String(v==null?'':v).replace(/<br\s*\/?>/gi,' ').replace(/<\/?[a-z][^>]*>/gi,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s*[\r\n]+\s*/g,' ').trim();
+  const OCJ = {tacno:'Tačno', pola:'Pola', netacno:'Netačno'};
+  const pitIgra = pitanjaZaIgru(pd).filter(q=>q.broj <= krugova * poK);
+  const detalj = [];
+  pitIgra.forEach(q=>{
+    lista.forEach(e=>{
+      const o = sviOdg.find(x=>x.pitanje===q.broj && x.boja===e.key);
+      detalj.push({krug:Math.ceil(q.broj/poK), broj:q.broj, pitanje:bezHtml(q.tekst), tacan:bezHtml(q.odgovor), ekipa:bezHtml(e.naziv),
+        dat:o ? bezHtml(o.tekst) : '', ima:!!o, ocjena:o ? (OCJ[o.ocjena] || 'Neocijenjeno') : '', bodovi:o ? (BODOVI[o.ocjena] || 0) : 0});
+    });
+  });
   const dan = new Date();
   const dd = String(dan.getDate()).padStart(2,'0') + '.' + String(dan.getMonth()+1).padStart(2,'0') + '.' + dan.getFullYear() + '.';
   const iso = dan.getFullYear() + '-' + String(dan.getMonth()+1).padStart(2,'0') + '-' + String(dan.getDate()).padStart(2,'0');
@@ -738,6 +773,16 @@ async function spremiRezultate(format){
     const det = Array.from({length:krugova}, (_,k)=>'R' + (k+1) + ': ' + (e.po[k+1]||0)).join(' · ');
     t += (i+1) + '. ' + String(e.naziv).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&') + ' — ' + e.bod + ' bodova   (' + det + ')\r\n';
   });
+  if(detalj.length){
+    t += '\r\nPREGLED ODGOVORA PO PITANJIMA\r\n';
+    pitIgra.forEach(q=>{
+      t += '\r\nPitanje ' + q.broj + ' (krug ' + Math.ceil(q.broj/poK) + '): ' + bezHtml(q.tekst) + '\r\n';
+      t += 'Tačan odgovor: ' + bezHtml(q.odgovor) + '\r\n';
+      detalj.filter(d=>d.broj===q.broj).forEach(d=>{
+        t += '  ' + d.ekipa + ': ' + (d.ima ? d.dat + ' — ' + d.ocjena + ' (' + d.bodovi + ')' : 'bez odgovora') + '\r\n';
+      });
+    });
+  }
   const osnovaImena = 'Rezultati_' + String(pd.izvor || 'kviz').replace(/\.txt$/i,'').replace(/[^\w\-.ČčĆćŽžŠšĐđ]+/g,'_') + '_' + iso;
   let ime = osnovaImena + '.txt', sadrzaj = t, mime = 'text/plain;charset=utf-8';
   if(format === 'csv'){
@@ -752,6 +797,13 @@ async function spremiRezultate(format){
       const r = [rang, ime2(e.naziv), e.ucenik ? 'Pojedinac' : 'Ekipa', e.bod].concat(Array.from({length:krugova}, (_,k)=>e.po[k+1]||0));
       redovi.push(r.map((v,j)=> (j===1||j===2) ? cel(v) : v).join(';'));
     });
+    if(detalj.length){
+      redovi.push('');
+      redovi.push(['Krug','Pitanje br.','Pitanje','Tačan odgovor','Ime / ekipa','Dat odgovor','Ocjena','Bodovi'].map(cel).join(';'));
+      detalj.forEach(d=>{
+        redovi.push([d.krug, d.broj, cel(d.pitanje), cel(d.tacan), cel(d.ekipa), cel(d.ima ? d.dat : 'bez odgovora'), cel(d.ocjena), d.bodovi].join(';'));
+      });
+    }
     ime = osnovaImena + '.csv'; sadrzaj = redovi.join('\r\n') + '\r\n'; mime = 'text/csv;charset=utf-8';
   }
   const blob = new Blob(['\ufeff' + sadrzaj], {type:mime});
@@ -1452,7 +1504,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
 }
 
 // ============================== EKRAN (projektor) ==============================
-// Samo prikaz, bez kontrola. Linkovi: ?ekran=pitanje | ?ekran=odgovori | ?ekran=rezultati | ?ekran=sve
+// Samo prikaz, bez kontrola. Linkovi: ?ekran=mini (mobitel; ?ekran=pitanje vodi na isti ekran) | ?ekran=odgovori | ?ekran=rezultati | ?ekran=sve
 // Dvoklik na ekran = cijeli ekran.
 function pokreniEkran(tip){
   document.body.classList.add('ekran');
@@ -1531,6 +1583,7 @@ function pokreniEkran(tip){
       (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '');
   }
 
+  let miniPanel = false;   // bočni panel s odgovorima: pamti se i kad se ekran iscrta iznova
   function viewMini(){
     const f = stanje.faza;
     const tim = prijavljene();
@@ -1551,16 +1604,23 @@ function pokreniEkran(tip){
       </div>`;
     }
 
-        if(f==='rang'){
+    if(f==='rang'){
+      const m = {}; BOJE.forEach(b=>m[b.key]=0);
+      odgovori.forEach(o=>{ m[o.boja] = (m[o.boja]||0) + (BODOVI[o.ocjena]||0); });
+      const lista = BOJE.filter(b=>timovi[b.key]).map(b=>({...b, bod:m[b.key]})).sort((a,b)=>b.bod-a.bod);
+      let rang = 0, prev = null;
+      const redovi = lista.map((t,i)=>{
+        if(t.bod !== prev){ rang = i+1; prev = t.bod; }
+        return `<div class="mini-rang" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mj">${rang}.</span><span class="ime">${t.naziv}</span><span class="bod">${t.bod}</span></div>`;
+      }).join('');
       return `<div class="mini-wrap">
         <div class="mini-status-bar">
           <span class="mini-lbl">${escapeHtml(NAZIV_KVIZA)}</span>
           <span class="mini-ap-badge${apOn?' on':''}">${apTekst}</span>
         </div>
         <div class="mini-kartica">
-          <div class="mini-lbl">Završetak</div>
-          <div class="mini-pitanje">🏁 Kviz je završen</div>
-          <div class="mini-prazno">Ovaj mini ekran služi za praćenje pitanja i odgovora uživo bez rang liste.</div>
+          <div class="mini-lbl" style="text-align:center">Konačni poredak</div>
+          ${lista.length ? `<div class="mini-rang-lista">${redovi}</div>` : `<div class="mini-prazno">Nema prijavljenih ${pojedinacno()?'učenika':'ekipa'}.</div>`}
         </div>
       </div>`;
     }
@@ -1619,6 +1679,12 @@ function pokreniEkran(tip){
         }).join('')
       : `<div class="mini-prazno">Još nema pristiglih odgovora za ovo pitanje.</div>`;
 
+    const dugo = t=>String(t||'').replace(/<[^>]*>/g,'').length;
+    const lp = dugo(p && p.tekst), lo = dugo(p && p.odgovor);
+    const klP = lp<=60 ? 's1' : lp<=120 ? 's2' : 's3';
+    const klO = lo<=40 ? 't1' : lo<=90 ? 't2' : 't3';
+    const rijec = pojedinacno()?'učenika':'ekipa';
+
     return `<div class="mini-wrap">
       <div class="mini-top">
         <span class="oznaka-krug">${krug}. Krug</span>
@@ -1633,13 +1699,17 @@ function pokreniEkran(tip){
       </div>
       <div class="mini-kartica">
         <div class="mini-lbl">Pitanje</div>
-        <div class="mini-pitanje">${p ? p.tekst : '(pitanje nije pronađeno)'}</div>
-        <div class="mini-lbl" style="margin-top:4px">Tačan odgovor</div>
-        <div class="mini-tacan">${p ? p.odgovor : '—'}</div>
+        <div class="mini-pitanje ${klP}">${p ? p.tekst : '(pitanje nije pronađeno)'}</div>
+        <div class="mini-lbl" style="margin-top:6px">Tačan odgovor</div>
+        <div class="mini-tacan ${klO}">${p ? p.odgovor : '—'}</div>
+        <div class="mini-broj"><b>${brOdg} / ${tim.length}</b><span>pristiglih odgovora (${rijec})</span></div>
       </div>
-      <div class="mini-kartica">
-        <div class="mini-lbl">Pristigli odgovori (${brOdg} / ${tim.length} ${pojedinacno()?'učenika':'ekipa'})</div>
-        <div class="mini-odg-lista">${listaOdgHtml}</div>
+      <div class="mini-panel${miniPanel?' otvoren':''}" id="miniPanel">
+        <button class="mini-tab" id="miniTab" aria-label="Odgovori ${rijec}">${miniPanel?'›':'‹'}</button>
+        <div class="mini-panel-in">
+          <div class="mini-lbl" style="margin-bottom:10px">Pristigli odgovori (${brOdg} / ${tim.length} ${rijec})</div>
+          <div class="mini-odg-lista">${listaOdgHtml}</div>
+        </div>
       </div>
     </div>`;
   }
@@ -1853,7 +1923,15 @@ function pokreniEkran(tip){
     if(!stanje){ app.innerHTML = '<div class="ek-jedan"><div class="ek-centar ek-naslov">Učitavanje…</div></div>'; return; }
     document.body.classList.toggle('ekran-mini', tip==='mini');
     if(stanje.faza!=='rang') zadnjeOtk = null;
-    if(tip==='mini') app.innerHTML = viewMini();
+    if(tip==='mini'){
+      app.innerHTML = viewMini();
+      const mt = document.getElementById('miniTab'), mp = document.getElementById('miniPanel');
+      if(mt && mp) mt.onclick = ()=>{
+        miniPanel = !miniPanel;
+        mp.classList.toggle('otvoren', miniPanel);
+        mt.textContent = miniPanel ? '›' : '‹';
+      };
+    }
     else if(stanje.faza==='rang' && (tip==='sve' || tip==='rezultati')) app.innerHTML = `<div class="ek-jedan">${viewOtkrivanje()}</div>`;
     else if(tip==='odgovori') app.innerHTML = `<div class="ek-jedan">${viewOdgovori()}</div>`;
     else if(tip==='rezultati') app.innerHTML = `<div class="ek-jedan">${viewRezultati()}</div>`;
