@@ -228,10 +228,11 @@
   #projBar { position:fixed; right:16px; bottom:16px; z-index:30; width:44px; height:44px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; text-decoration:none; border-radius:50%; background:var(--bg2); border:1px solid var(--border); opacity:.75; }
   #projBar:hover { opacity:1; }
   body.ekran #projBar { display:none; }
-  #ekKontrole { position:fixed; left:1.5vw; top:1.5vh; z-index:40; display:flex; gap:8px; opacity:0; pointer-events:none; transition:opacity .25s; }
+  #ekKontrole { position:fixed; left:50%; transform:translateX(-50%); bottom:1.5vh; z-index:40; display:flex; gap:8px; opacity:0; pointer-events:none; transition:opacity .25s, bottom .25s; }
+  body.kontrole #ekKontrole { bottom:calc(1.5vh + 72px); }
   #ekKontrole.vidi { opacity:1; pointer-events:auto; }
   #ekKontrole .btn { margin:0; padding:8px 14px; font-size:1rem; }
-  #zvukInfo { position:fixed; left:1.5vw; bottom:1.5vh; z-index:40; padding:.8vh 1.2vw; border-radius:999px; background:var(--bg2); color:var(--muted); border:1px solid var(--border); font-size:max(1.6vh,13px); display:none; }
+  #zvukInfo { position:fixed; left:1.5vw; bottom:calc(1.5vh + 60px); z-index:40; padding:.8vh 1.2vw; border-radius:999px; background:var(--bg2); color:var(--muted); border:1px solid var(--border); font-size:max(1.6vh,13px); display:none; }
   #fsBtn, #resetBtnGlobal { position:fixed; top:16px; z-index:10; width:44px; height:44px; padding:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; border-radius:50%; }
   #fsBtn { right:16px; }
   #resetBtnGlobal { right:68px; }
@@ -1564,13 +1565,13 @@ function pokreniEkran(tip){
   primijeniF();
   const ekKontrole = document.createElement('div');
   ekKontrole.id = 'ekKontrole';
-  ekKontrole.innerHTML = '<button class="btn" id="ekF-">A−</button><button class="btn" id="ekF+">A+</button><button class="btn" id="ekZvuk"></button>';
+  ekKontrole.innerHTML = (tip==='mini' ? '' : '<button class="btn" id="ekF-">A−</button><button class="btn" id="ekF+">A+</button>') + '<button class="btn" id="ekZvuk"></button>';
   document.body.appendChild(ekKontrole);
   const ekZvukTxt = ()=>{ document.getElementById('ekZvuk').textContent = ZVUK ? '🔊' : '🔇'; };
   ekZvukTxt();
   const postaviF = d=>{ fSkala = Math.min(1.6, Math.max(0.7, Math.round((fSkala+d)*10)/10)); try{ localStorage.setItem('pubkviz_ek_f', fSkala); }catch(e){} primijeniF(); };
-  document.getElementById('ekF-').onclick = ()=>postaviF(-0.1);
-  document.getElementById('ekF+').onclick = ()=>postaviF(0.1);
+  const fMinus = document.getElementById('ekF-'); if(fMinus) fMinus.onclick = ()=>postaviF(-0.1);
+  const fPlus = document.getElementById('ekF+'); if(fPlus) fPlus.onclick = ()=>postaviF(0.1);
   document.getElementById('ekZvuk').onclick = ()=>{ ZVUK = !ZVUK; try{ localStorage.setItem('pubkviz_zvuk', ZVUK?'1':'0'); }catch(e){} ekZvukTxt(); if(ZVUK) beep(660,120); };
   let ekSkriv = null;
   document.addEventListener('mousemove', ()=>{
