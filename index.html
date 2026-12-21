@@ -240,6 +240,15 @@
   body.kontrole #ekKontrole { bottom:calc(1.5vh + 72px); }
   #ekKontrole.vidi { opacity:1; pointer-events:auto; }
   #ekKontrole .btn { margin:0; padding:8px 14px; font-size:1rem; }
+  #ekKontrole { align-items:flex-end; }
+  #muzikaPanel { position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); display:none; width:min(380px,92vw); padding:14px; border-radius:14px; background:var(--bg2); color:var(--text,inherit); border:1px solid var(--border); box-shadow:0 8px 28px rgba(0,0,0,.35); font-size:.95rem; text-align:left; }
+  #muzikaPanel.otvoren { display:block; }
+  #muzikaPanel label { display:block; margin:8px 0 4px; color:var(--muted); font-size:.8rem; }
+  #muzikaPanel select, #muzikaPanel input[type=text] { width:100%; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:inherit; font:inherit; }
+  #muzikaPanel input[type=range] { width:100%; }
+  #muzikaPanel .red { display:flex; gap:8px; margin-top:10px; align-items:center; }
+  #muzikaPanel .btn { margin:0; padding:8px 14px; }
+  #muzikaStatus { margin-top:8px; font-size:.8rem; color:var(--muted); min-height:1.1em; }
   #zvukInfo { position:fixed; left:1.5vw; bottom:calc(1.5vh + 60px); z-index:40; padding:.8vh 1.2vw; border-radius:999px; background:var(--bg2); color:var(--muted); border:1px solid var(--border); font-size:max(1.6vh,13px); display:none; }
   #fsBtn, #resetBtnGlobal { position:fixed; top:16px; z-index:10; width:44px; height:44px; padding:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; border-radius:50%; }
   #fsBtn { right:16px; }
@@ -687,8 +696,11 @@ const pitanjaRef = db.collection('kviz').doc('pitanja');
 const odgovoriRef = db.collection('odgovori');
 const postavkeRef = db.collection('kviz').doc('postavke');
 let NAZIV_KVIZA = 'Open Quiz';
+let MUZIKA_URL = '';
 postavkeRef.onSnapshot(s=>{
   NAZIV_KVIZA = ((s.data()||{}).naziv || '').trim() || 'Open Quiz';
+  const _mu = (((s.data()||{}).muzikaUrl) || '').trim();
+  if(_mu !== MUZIKA_URL){ MUZIKA_URL = _mu; document.dispatchEvent(new Event('muzikaPromijenjena')); }
   /* naslov taba se postavlja po ekranu */
   document.dispatchEvent(new Event('nazivPromijenjen'));
 });
@@ -1581,7 +1593,7 @@ function pokreniEkran(tip){
   primijeniF();
   const ekKontrole = document.createElement('div');
   ekKontrole.id = 'ekKontrole';
-  ekKontrole.innerHTML = (tip==='mini' ? '' : '<button class="btn" id="ekF-">A−</button><button class="btn" id="ekF+">A+</button>') + '<button class="btn" id="ekZvuk"></button>';
+  ekKontrole.innerHTML = (tip==='mini' ? '' : '<button class="btn" id="ekF-">A−</button><button class="btn" id="ekF+">A+</button>') + '<button class="btn" id="ekZvuk"></button>' + (tip==='mini' ? '' : '<button class="btn" id="ekMuzika" title="Muzika u pozadini">🎵</button>');
   document.body.appendChild(ekKontrole);
   const ekZvukTxt = ()=>{ document.getElementById('ekZvuk').textContent = ZVUK ? '🔊' : '🔇'; };
   ekZvukTxt();
@@ -1589,6 +1601,139 @@ function pokreniEkran(tip){
   const fMinus = document.getElementById('ekF-'); if(fMinus) fMinus.onclick = ()=>postaviF(-0.1);
   const fPlus = document.getElementById('ekF+'); if(fPlus) fPlus.onclick = ()=>postaviF(0.1);
   document.getElementById('ekZvuk').onclick = ()=>{ ZVUK = !ZVUK; try{ localStorage.setItem('pubkviz_zvuk', ZVUK?'1':'0'); }catch(e){} ekZvukTxt(); if(ZVUK) beep(660,120); };
+  // ---------- POZADINSKA MUZIKA (vanjski link: radio stream, mp3 ili YouTube) ----------
+  if(tip!=='mini'){ (function(){
+    const K = {url:'pubkviz_muz_url', vol:'pubkviz_muz_vol', on:'pubkviz_muz_on'};
+    const ls = {
+      get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+      set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }
+    };
+    const PRESETI = [
+      ['Ambijent, bez teksta (SomaFM Deep Space One)', 'https://ice1.somafm.com/deepspaceone-128-aac'],
+      ['Ambijent, mirno (SomaFM Drone Zone)', 'https://ice1.somafm.com/dronezone-128-aac'],
+      ['Špijunski filmski jazz (SomaFM Secret Agent)', 'https://ice1.somafm.com/secretagent-128-mp3'],
+      ['Retro lounge, uglavnom instrumental (SomaFM Illinois Street Lounge)', 'https://ice1.somafm.com/illstreet-128-mp3'],
+      ['Downtempo chill (SomaFM Groove Salad)', 'https://ice1.somafm.com/groovesalad-128-mp3']
+    ];
+    let url = MUZIKA_URL || ls.get(K.url, PRESETI[0][1]);
+    let vol = Math.min(1, Math.max(0, parseFloat(ls.get(K.vol, '0.25')) || 0.25));
+    let svira = false, ytFrame = null;
+    const audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.volume = vol;
+
+    const panel = document.createElement('div');
+    panel.id = 'muzikaPanel';
+    panel.innerHTML =
+      '<strong>🎵 Muzika u pozadini</strong>' +
+      '<label for=\"muzPreset\">Brzi izbor</label><select id=\"muzPreset\"><option value=\"\">— svoj link —</option>' +
+        PRESETI.map(function(x){ return '<option value=\"'+x[1]+'\">'+x[0]+'</option>'; }).join('') + '</select>' +
+      '<label for=\"muzUrl\">Link (direktni stream/mp3 ili YouTube video/playlista)</label><input type=\"text\" id=\"muzUrl\" placeholder=\"https://...\" autocomplete=\"off\">' +
+      '<label for=\"muzVol\">Glasnoća</label><input type=\"range\" id=\"muzVol\" min=\"0\" max=\"100\" step=\"1\">' +
+      '<div class=\"red\"><button class=\"btn primary\" id=\"muzPlay\">▶ Pusti</button><button class=\"btn\" id=\"muzStop\">⏹ Zaustavi</button></div>' +
+      '<div id=\"muzikaStatus\"></div>';
+    ekKontrole.appendChild(panel);
+    const $ = id => document.getElementById(id);
+    const status = t => { $('muzikaStatus').textContent = t || ''; };
+    $('muzUrl').value = url; $('muzVol').value = Math.round(vol*100);
+
+    // YouTube: izvuci ID videa ili playliste
+    function ytInfo(u){
+      try{
+        const x = new URL(u);
+        const h = x.hostname.replace(/^www\.|^m\./,'');
+        if(h==='youtu.be') return {v:x.pathname.slice(1), l:x.searchParams.get('list')};
+        if(h==='youtube.com' || h==='music.youtube.com'){
+          if(x.pathname.indexOf('/embed/')===0) return {v:x.pathname.split('/')[2], l:x.searchParams.get('list')};
+          return {v:x.searchParams.get('v'), l:x.searchParams.get('list')};
+        }
+      }catch(e){}
+      return null;
+    }
+    function jeStranica(u){
+      try{
+        const x = new URL(u);
+        if(/(^|\.)naxi\.rs$/i.test(x.hostname) && !/streaming\.rs/i.test(x.hostname)) return true;
+        if(/\.(mp3|aac|ogg|m3u8|pls|opus|flac|wav)(\?|$)/i.test(x.pathname)) return false;
+        if(x.port || /stream|radio|listen|live|ice\d*\./i.test(x.hostname) ) return false;
+      }catch(e){}
+      return false;
+    }
+    function ytKomanda(f, args){
+      if(ytFrame && ytFrame.contentWindow) ytFrame.contentWindow.postMessage(JSON.stringify({event:'command', func:f, args:args||[]}), '*');
+    }
+    function ukloniYt(){ if(ytFrame){ ytFrame.remove(); ytFrame = null; } }
+
+    function zaustavi(){
+      svira = false; ls.set(K.on,'0');
+      audio.pause(); audio.removeAttribute('src'); audio.load(); ukloniYt();
+      $('muzPlay').textContent = '▶ Pusti'; status('');
+      dugme.classList.remove('primary');
+    }
+    function pusti(){
+      url = $('muzUrl').value.trim();
+      if(!url){ status('Zalijepi link ili izaberi s liste.'); return; }
+      ls.set(K.url, url);
+      audio.pause(); ukloniYt();
+      if(/spotify\.com|soundcloud\.com|apple\.com\/.*music/i.test(url)){
+        status('Spotify/SoundCloud/Apple Music linkovi se ne mogu ovdje pustiti. Koristi YouTube ili direktni stream.'); return;
+      }
+      // obična web stranica (npr. naxi.rs/instrumental) nije audio stream: otvori je u novom tabu
+      if(jeStranica(url)){
+        window.open(url, '_blank', 'noopener');
+        status('Ovo je web stranica radija, ne direktni stream. Otvorena je u novom tabu: tamo pritisni Play i ostavi tab otvoren (na istom računaru koji je spojen na TV).'); return;
+      }
+      const yt = ytInfo(url);
+      if(yt && (yt.v || yt.l)){
+        ytFrame = document.createElement('iframe');
+        ytFrame.setAttribute('allow','autoplay; encrypted-media');
+        ytFrame.style.cssText = 'position:fixed;width:2px;height:2px;left:-10px;top:-10px;border:0;opacity:0;pointer-events:none;';
+        const q = 'autoplay=1&loop=1&enablejsapi=1&playsinline=1&origin=' + encodeURIComponent(location.origin);
+        ytFrame.src = yt.l && !yt.v ? 'https://www.youtube.com/embed/videoseries?list='+encodeURIComponent(yt.l)+'&'+q
+                    : 'https://www.youtube.com/embed/'+encodeURIComponent(yt.v)+'?'+q+'&playlist='+encodeURIComponent(yt.l || yt.v) + (yt.l ? '&list='+encodeURIComponent(yt.l) : '');
+        ytFrame.onload = ()=>{ ytKomanda('setVolume',[Math.round(vol*100)]); setTimeout(()=>ytKomanda('setVolume',[Math.round(vol*100)]),1500); };
+        document.body.appendChild(ytFrame);
+        svira = true; ls.set(K.on,'1'); $('muzPlay').textContent = '⏸ Pauza';
+        status('YouTube pokrenut. (Ako ne krene: video možda ne dozvoljava ugrađivanje.)');
+        dugme.classList.add('primary'); return;
+      }
+      audio.src = url; audio.volume = vol;
+      const pr = audio.play();
+      if(pr && pr.then) pr.then(()=>{ svira = true; ls.set(K.on,'1'); $('muzPlay').textContent = '⏸ Pauza'; status('Svira.'); dugme.classList.add('primary'); })
+        .catch(()=>{ svira = false; status('Ne mogu pustiti ovaj link. Provjeri da je direktni audio stream/mp3 ili YouTube.'); });
+    }
+    function pauza(){
+      svira = false; $('muzPlay').textContent = '▶ Pusti'; status('Pauzirano.');
+      audio.pause(); if(ytFrame) ytKomanda('pauseVideo'); dugme.classList.remove('primary');
+    }
+    function nastavi(){
+      if(ytFrame){ ytKomanda('playVideo'); svira = true; $('muzPlay').textContent = '⏸ Pauza'; status(''); dugme.classList.add('primary'); }
+      else pusti();
+    }
+    audio.addEventListener('error', ()=>{ if(audio.getAttribute('src')){ svira=false; $('muzPlay').textContent='▶ Pusti'; status('Greška pri učitavanju linka (provjeri vezu ili link).'); dugme.classList.remove('primary'); } });
+    audio.addEventListener('stalled', ()=>{ if(svira) status('Učitavanje…'); });
+    audio.addEventListener('playing', ()=>{ if(svira) status('Svira.'); });
+
+    const dugme = $('ekMuzika');
+    document.addEventListener('muzikaPromijenjena', ()=>{
+      if(!MUZIKA_URL) return;
+      $('muzUrl').value = MUZIKA_URL;
+      if(svira){ pusti(); } else { status('Novi link iz Postavki je učitan. Klikni ▶ Pusti.'); }
+    });
+    if(MUZIKA_URL) $('muzUrl').value = MUZIKA_URL;
+    dugme.onclick = ()=>panel.classList.toggle('otvoren');
+    $('muzPlay').onclick = ()=>{ if(svira) pauza(); else nastavi(); };
+    $('muzStop').onclick = zaustavi;
+    $('muzPreset').onchange = e=>{ if(e.target.value){ $('muzUrl').value = e.target.value; pusti(); } };
+    $('muzUrl').addEventListener('keydown', e=>{ if(e.key==='Enter') pusti(); e.stopPropagation(); });
+    $('muzVol').oninput = e=>{ vol = e.target.value/100; audio.volume = vol; ytKomanda('setVolume',[Math.round(vol*100)]); ls.set(K.vol, vol); };
+    // dok je panel u upotrebi, kontrole ostaju vidljive
+    ['mousemove','pointerdown','input','focusin'].forEach(ev=>panel.addEventListener(ev, ()=>document.dispatchEvent(new Event('mousemove')), {passive:true}));
+    // preglednik traži klik prije zvuka: ako je muzika bila uključena, nastavi na prvi klik/tipku
+    if(ls.get(K.on,'0')==='1'){
+      const nastaviNaKlik = ()=>{ if(!svira && ls.get(K.on,'0')==='1') pusti(); };
+      ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, nastaviNaKlik, {once:true}));
+    }
+  })(); }
+
   let ekSkriv = null;
   document.addEventListener('mousemove', ()=>{
     ekKontrole.classList.add('vidi'); clearTimeout(ekSkriv);
