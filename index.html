@@ -2296,6 +2296,11 @@ function pokreniEkipu(){
     return !!st && st.faza==='aktivno' && st.trenutnoPitanje===brojP && !jeIstekloVrijeme(st);
   }
 
+  function mojOdgovorHtml(snap){
+    if(!snap.exists) return '';
+    return `<div style="text-align:center;margin:12px 0;font-size:1.2rem;white-space:pre-wrap;overflow-wrap:anywhere">Vaš odgovor: <b>${escapeHtml(snap.data().tekst)}</b></div>`;
+  }
+
   function crtajPitanje(){
     const brojP = stanje.trenutnoPitanje;
     // kad tajmer dođe do nule, ekran se sam iscrta iznova i zaključa unos
@@ -2313,7 +2318,7 @@ function pokreniEkipu(){
       const poslato = snap.exists;
       const istekao = jeIstekloVrijeme(stanje);
       if(istekao) uIzmjeni = null;
-      const zakljucanHtml = `${poslato ? `<div class="poslato">✅ Odgovor poslan</div>` : ''}
+      const zakljucanHtml = `${poslato ? `<div class="poslato">✅ Odgovor poslan</div>${mojOdgovorHtml(snap)}` : ''}
            <div class="poslato" style="color:var(--bad-ink)">⏰ Vrijeme je isteklo — ${poslato ? 'izmjene' : 'slanje odgovora'} više nije moguće</div>`;
       const staviznak = jePovezi ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši 4 pojma odvojena zarezom</p>` :
         jeDva ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši dva odgovora odvojena zarezom</p>` :
@@ -2329,7 +2334,7 @@ function pokreniEkipu(){
         ${pitUc}
         ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
           stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano</div>` : ''}
-        ${istekao ? zakljucanHtml : poslato ? `<div class="poslato">✅ Odgovor poslan</div>
+        ${istekao ? zakljucanHtml : poslato ? `<div class="poslato">✅ Odgovor poslan</div>${mojOdgovorHtml(snap)}
            <div class="btnrow" style="justify-content:center"><button class="btn" id="izmijeniBtn">✏️ Izmijeni odgovor</button></div>` :
           `<textarea id="odgTxt" rows="3" placeholder="Upiši odgovor...">${escapeHtml(nacrti[docId] || '')}</textarea>
            ${staviznak}
@@ -2403,7 +2408,14 @@ function pokreniEkipu(){
     });
   }
 
-  function crtajCekaRang(){ app.innerHTML = `<div class="wrap">${bedz()}<h2>Nastavnik pregleda odgovore...</h2><p>Rang lista stiže uskoro.</p></div>`; vezistiPromjenuBoje(); }
+  function crtajCekaRang(){
+    const brojP = stanje.trenutnoPitanje;
+    const nacrtaj = odg=>{ app.innerHTML = `<div class="wrap">${bedz()}<h2>Nastavnik pregleda odgovore...</h2>${odg}<p>Rang lista stiže uskoro.</p></div>`; vezistiPromjenuBoje(); };
+    nacrtaj('');
+    odgovoriRef.doc(brojP+'_'+mojaBoja).get().then(snap=>{
+      if(stanje.faza==='pregled' && stanje.trenutnoPitanje===brojP) nacrtaj(mojOdgovorHtml(snap));
+    });
+  }
 
   function crtajMedjuragEkipa(){
     const krugZavrsen = stanje.krug || 1;
