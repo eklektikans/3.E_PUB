@@ -805,13 +805,13 @@ function napraviIzvjestaj(p){
   let rang = 0, prev = null;
   const redovi = p.lista.map((t,i)=>{
     if(t.bod !== prev){ rang = i+1; prev = t.bod; }
-    return `<tr class="m${rang}"><td class="br"><span>${rang}</span></td><td>${e(p.bezHtml(t.naziv))}</td>${krugovi.map(k=>`<td class="br">${t.po[k]||0}</td>`).join('')}<td class="br uk">${t.bod}</td></tr>`;
+    return `<tr class="m${rang}"><td class="br"><span>${rang}</span></td><td>${e(p.bezHtml(t.naziv))}</td>${krugovi.map(k=>`<td class="br">${t.po[k]||0}</td>`).join('')}<td class="br uk">${t.bod}</td><td class="br">${p.pitIgra.length ? Math.round(t.bod*100/(p.pitIgra.length*BODOVI.tacno)) : 0}%</td></tr>`;
   }).join('');
   const boje = {'Tačno':'da', 'Pola':'pola', 'Netačno':'ne'};
   const pitanja = p.pitIgra.map(q=>`<section><h3>${q.broj}. ${e(p.bezHtml(q.tekst))}</h3>
     <p>Tačan odgovor: <b>${e(p.bezHtml(q.odgovor))}</b></p>
     <table class="odg">${p.detalj.filter(d=>d.broj===q.broj).map(d=>`<tr><td class="ime">${e(d.ekipa)}</td><td>${d.ima ? e(d.dat) : '<i>bez odgovora</i>'}</td><td class="oc"><span class="${boje[d.ocjena]||''}">${e(d.ocjena)}</span></td><td class="br">${d.bodovi}</td></tr>`).join('')}</table></section>`).join('');
-  return `<!doctype html><html lang="bs"><head><meta charset="utf-8"><title>Izvještaj</title><style>
+  return `<!doctype html><html lang="bs"><head><meta charset="utf-8"><title>${e('Izvjestaj ' + p.datum + ' ' + p.vrijeme)}</title><style>
   @page{size:A4;margin:14mm}
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{margin:0;font:10.5pt/1.4 "Segoe UI",Arial,sans-serif;color:#1d2433}
@@ -829,21 +829,21 @@ function napraviIzvjestaj(p){
   .oc span{padding:1px 8px;border-radius:9px;font-size:9pt}
   .da{background:#d8f1df;color:#14632f}.pola{background:#ffedc2;color:#7a5200}.ne{background:#fbdcda;color:#93211b}
   </style></head><body>
-  <header><h1>${e(NAZIV_KVIZA)}</h1><div>Izvještaj o rezultatima, ${e(p.datum)}<br>Pitanja: ${e(p.izvor)}</div></header>
+  <header><h1>${e(NAZIV_KVIZA)}</h1><div>Izvještaj o rezultatima<br>Datum: ${e(p.datum)} Vrijeme: ${e(p.vrijeme)}<br>Pitanja: ${e(p.izvor)}</div></header>
   <h2>Konačni poredak</h2>
-  ${redovi ? `<table><thead><tr><th class="br">Mjesto</th><th>Ime / ekipa</th>${krugovi.map(k=>`<th class="br">Krug ${k}</th>`).join('')}<th class="br">Ukupno</th></tr></thead><tbody>${redovi}</tbody></table>` : '<p>Nema prijavljenih ekipa.</p>'}
+  ${redovi ? `<table><thead><tr><th class="br">Mjesto</th><th>Ime / ekipa</th>${krugovi.map(k=>`<th class="br">Krug ${k}</th>`).join('')}<th class="br">Bodovi</th><th class="br">Tačnost</th></tr></thead><tbody>${redovi}</tbody></table>` : '<p>Nema prijavljenih ekipa.</p>'}
   ${p.detalj.length ? '<h2>Odgovori po pitanjima</h2>' + pitanja : ''}
   </body></html>`;
 }
 
-function stampajIzvjestaj(html){
+function stampajIzvjestaj(html, ime){
   const stari = document.getElementById('izvjestajOkvir'); if(stari) stari.remove();
   const f = document.createElement('iframe');
   f.id = 'izvjestajOkvir';
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   f.onload = ()=>{
     const naslov = document.title;   // naslov postaje ponuđeno ime PDF fajla
-    document.title = 'Izvjestaj_kviza';
+    document.title = ime;
     f.contentWindow.focus(); f.contentWindow.print();
     setTimeout(()=>{ document.title = naslov; }, 1000);
   };
@@ -851,8 +851,7 @@ function stampajIzvjestaj(html){
   document.body.appendChild(f);
 }
 
-async function spremiRezultate(format){
-  format = (format === 'csv' || format === 'pdf') ? format : 'txt';
+async function spremiRezultate(){
   const [pSnap, stSnap, odgSnap, timSnap] = await Promise.all([pitanjaRef.get(), stanjeRef.get(), odgovoriRef.get(), timoviRef.get()]);
   const pd = pSnap.data() || {}, st = stSnap.data() || {}, tim = timSnap.data() || {};
   azurirajBoje(tim);
@@ -882,60 +881,10 @@ async function spremiRezultate(format){
     });
   });
   const dan = new Date();
-  if(format === 'pdf'){
-    const datum = dan.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'}) + '.';
-    stampajIzvjestaj(napraviIzvjestaj({lista, pitIgra, detalj, krugova, datum, izvor:pd.izvor || 'nepoznat', bezHtml}));
-    return;
-  }
-  const dd = String(dan.getDate()).padStart(2,'0') + '.' + String(dan.getMonth()+1).padStart(2,'0') + '.' + dan.getFullYear() + '.';
-  const iso = dan.getFullYear() + '-' + String(dan.getMonth()+1).padStart(2,'0') + '-' + String(dan.getDate()).padStart(2,'0');
-  let t = NAZIV_KVIZA + ' — rezultati\r\n';
-  t += 'Datum: ' + dd + '\r\n';
-  t += 'Fajl s pitanjima: ' + (pd.izvor || 'nepoznat') + '\r\n';
-  t += 'Odigrano krugova: ' + krugova + ' (po ' + poK + ' pitanja)\r\n\r\n';
-  if(!lista.length) t += 'Nema prijavljenih ekipa.\r\n';
-  lista.forEach((e,i)=>{
-    const det = Array.from({length:krugova}, (_,k)=>'R' + (k+1) + ': ' + (e.po[k+1]||0)).join(' · ');
-    t += (i+1) + '. ' + String(e.naziv).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&') + ' — ' + e.bod + ' bodova   (' + det + ')\r\n';
-  });
-  if(detalj.length){
-    t += '\r\nPREGLED ODGOVORA PO PITANJIMA\r\n';
-    pitIgra.forEach(q=>{
-      t += '\r\nPitanje ' + q.broj + ' (krug ' + Math.ceil(q.broj/poK) + '): ' + bezHtml(q.tekst) + '\r\n';
-      t += 'Tačan odgovor: ' + bezHtml(q.odgovor) + '\r\n';
-      detalj.filter(d=>d.broj===q.broj).forEach(d=>{
-        t += '  ' + d.ekipa + ': ' + (d.ima ? d.dat + ' — ' + d.ocjena + ' (' + d.bodovi + ')' : 'bez odgovora') + '\r\n';
-      });
-    });
-  }
-  const osnovaImena = 'Rezultati_' + String(pd.izvor || 'kviz').replace(/\.txt$/i,'').replace(/[^\w\-.ČčĆćŽžŠšĐđ]+/g,'_') + '_' + iso;
-  let ime = osnovaImena + '.txt', sadrzaj = t, mime = 'text/plain;charset=utf-8';
-  if(format === 'csv'){
-    // tačka-zarez kao separator (Excel u BiH/HR/RS ga očekuje), UTF-8 s BOM-om zbog č, ć, š, đ, ž
-    const cel = v=>'"' + String(v).replace(/"/g,'""') + '"';
-    const ime2 = n=>String(n).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
-    const zag = ['Mjesto','Ime / ekipa','Vrsta','Ukupno bodova'].concat(Array.from({length:krugova}, (_,k)=>'Krug ' + (k+1)));
-    const redovi = [zag.map(cel).join(';')];
-    let rang = 0, prev = null;
-    lista.forEach((e,i)=>{
-      if(e.bod !== prev){ rang = i+1; prev = e.bod; }
-      const r = [rang, ime2(e.naziv), e.ucenik ? 'Pojedinac' : 'Ekipa', e.bod].concat(Array.from({length:krugova}, (_,k)=>e.po[k+1]||0));
-      redovi.push(r.map((v,j)=> (j===1||j===2) ? cel(v) : v).join(';'));
-    });
-    if(detalj.length){
-      redovi.push('');
-      redovi.push(['Krug','Pitanje br.','Pitanje','Tačan odgovor','Ime / ekipa','Dat odgovor','Ocjena','Bodovi'].map(cel).join(';'));
-      detalj.forEach(d=>{
-        redovi.push([d.krug, d.broj, cel(d.pitanje), cel(d.tacan), cel(d.ekipa), cel(d.ima ? d.dat : 'bez odgovora'), cel(d.ocjena), d.bodovi].join(';'));
-      });
-    }
-    ime = osnovaImena + '.csv'; sadrzaj = redovi.join('\r\n') + '\r\n'; mime = 'text/csv;charset=utf-8';
-  }
-  const blob = new Blob(['\ufeff' + sadrzaj], {type:mime});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = ime;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  const vrijeme = String(dan.getHours()).padStart(2,'0') + ':' + String(dan.getMinutes()).padStart(2,'0');
+  const datum = String(dan.getDate()).padStart(2,'0') + '.' + String(dan.getMonth()+1).padStart(2,'0') + '.' + dan.getFullYear() + '.';
+  const ime = 'Izvjestaj_Open Quiza_' + datum.slice(0,-1) + '_' + vrijeme.replace(':','-');
+  stampajIzvjestaj(napraviIzvjestaj({lista, pitIgra, detalj, krugova, datum, vrijeme, izvor:pd.izvor || 'nepoznat', bezHtml}), ime);
 }
 
 if(ULOGA==='nastavnik'){
@@ -1622,17 +1571,13 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         }).join('')}
         <div class="btnrow">
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
-          <button class="btn success" id="spremiBtn">💾 Spremi rezultate (.txt)</button>
-          <button class="btn success" id="spremiCsvBtn">📊 Spremi rezultate (.csv)</button>
           <button class="btn success" id="spremiPdfBtn">🖨 Izvještaj (PDF / štampa)</button>
           <button class="btn" id="pocetakBtn">⟲ Povratak na početak kviza</button>
         </div>
       </div>`;
       document.getElementById('natragBtn').onclick = ()=>upisiStanje({faza:'pregled'});
       document.getElementById('pocetakBtn').onclick = ()=>upisiStanje({faza:'cekanje'});
-      document.getElementById('spremiBtn').onclick = ()=>spremiRezultate('txt');
-      document.getElementById('spremiCsvBtn').onclick = ()=>spremiRezultate('csv');
-      document.getElementById('spremiPdfBtn').onclick = ()=>spremiRezultate('pdf');
+      document.getElementById('spremiPdfBtn').onclick = ()=>spremiRezultate();
       document.getElementById('otkrijBtn').onclick = ()=>upisiStanje({otkriveno:Math.min(brPrijavljenih, otk+1)});
       document.getElementById('otkrijSveBtn').onclick = ()=>upisiStanje({otkriveno:brPrijavljenih});
     });
@@ -2179,9 +2124,7 @@ function pokreniEkran(tip){
       dugme('otkrij', otk>=Nt ? '🎬 Sve otkriveno' : `🎬 Otkrij sljedeće (${otk}/${Nt})`, 'primary', ()=>upd({otkriveno:Math.min(Nt,otk+1)}), otk>=Nt);
       dugme('otkrijSve', 'Otkrij sve', '', ()=>upd({otkriveno:Nt}), otk>=Nt);
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
-      dugme('spremi', '💾 Spremi (.txt)', 'success', ()=>spremiRezultate('txt'));
-      dugme('spremiCsv', '📊 Spremi (.csv)', 'success', ()=>spremiRezultate('csv'));
-      dugme('spremiPdf', '🖨 PDF / štampa', 'success', ()=>spremiRezultate('pdf'));
+      dugme('spremiPdf', '🖨 PDF / štampa', 'success', ()=>spremiRezultate());
       dugme('pocetak', '⟲ Povratak na početak', '', ()=>upd({faza:'cekanje'}));
     }
 
@@ -2507,7 +2450,7 @@ function pokreniEkipu(){
       if(otk < Nt){ window.__rangMoze = false; clearTimeout(window.__rangTimer); window.__rangTimer = null; }
       else if(!window.__rangTimer && !window.__rangMoze){ window.__rangTimer = setTimeout(()=>{ window.__rangMoze = true; crtaj(); }, 4500); }
       if(!window.__rangMoze){
-        app.innerHTML = `<div class="wrap">${bedz()}<h1>🏆 Rang lista</h1><h2>Pogledaj projektor — pobjednici se otkrivaju!</h2><p style="color:var(--muted)">Otkriveno mjesta: ${Math.min(otk,Nt)} / ${Nt}</p></div>`;
+        app.innerHTML = `<div class="wrap">${bedz()}<h1>🏆 Rang lista</h1><h2>Pogledaj rang listu</h2><p style="color:var(--muted)">Otkriveno mjesta: ${Math.min(otk,Nt)} / ${Nt}</p></div>`;
         vezistiPromjenuBoje(); return;
       }
     }
