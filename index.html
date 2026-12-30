@@ -799,8 +799,60 @@ async function resetKviza(zadrziEkipe){
   await stanjeRef.set({trenutnoPitanje:0, faza:'cekanje', timerSekunde:30, timerKraj:null, timerPauzaSekunde:null, pregledPitanje:1, krug:1, mod:modSad, modOdabran: zadrziEkipe ? odabSad : false});
 }
 
+function napraviIzvjestaj(p){
+  const e = v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const krugovi = Array.from({length:p.krugova}, (_,k)=>k+1);
+  let rang = 0, prev = null;
+  const redovi = p.lista.map((t,i)=>{
+    if(t.bod !== prev){ rang = i+1; prev = t.bod; }
+    return `<tr class="m${rang}"><td class="br"><span>${rang}</span></td><td>${e(p.bezHtml(t.naziv))}</td>${krugovi.map(k=>`<td class="br">${t.po[k]||0}</td>`).join('')}<td class="br uk">${t.bod}</td></tr>`;
+  }).join('');
+  const boje = {'Tačno':'da', 'Pola':'pola', 'Netačno':'ne'};
+  const pitanja = p.pitIgra.map(q=>`<section><h3>${q.broj}. ${e(p.bezHtml(q.tekst))}</h3>
+    <p>Tačan odgovor: <b>${e(p.bezHtml(q.odgovor))}</b></p>
+    <table class="odg">${p.detalj.filter(d=>d.broj===q.broj).map(d=>`<tr><td class="ime">${e(d.ekipa)}</td><td>${d.ima ? e(d.dat) : '<i>bez odgovora</i>'}</td><td class="oc"><span class="${boje[d.ocjena]||''}">${e(d.ocjena)}</span></td><td class="br">${d.bodovi}</td></tr>`).join('')}</table></section>`).join('');
+  return `<!doctype html><html lang="bs"><head><meta charset="utf-8"><title>Izvještaj</title><style>
+  @page{size:A4;margin:14mm}
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;font:10.5pt/1.4 "Segoe UI",Arial,sans-serif;color:#1d2433}
+  header{background:#1f2a56;color:#fff;padding:18px 22px;border-bottom:6px solid #f2b632}
+  h1{margin:0;font-size:24pt}header div{opacity:.85}
+  h2{font-size:14pt;color:#1f2a56;margin:22px 0 8px;break-after:avoid}
+  table{width:100%;border-collapse:collapse;table-layout:auto}
+  th,td{padding:6px 8px;border-bottom:1px solid #dde1ea;text-align:left;overflow-wrap:anywhere}
+  th{background:#eef0f6;font-size:9pt;white-space:nowrap}.br{text-align:center;width:52px}.uk{font-weight:700;font-size:13pt}
+  .br span{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%}
+  .m1 td{background:#fff5d6}.m1 .br span{background:#f2b632}.m2 .br span{background:#cfd5df}.m3 .br span{background:#e0a878}
+  tr,section{break-inside:avoid}thead{display:table-header-group}
+  section{margin:0 0 14px}h3{font-size:11pt;margin:0 0 2px;break-after:avoid}section p{margin:0 0 4px;color:#4a5268}
+  .odg td{font-size:10pt;padding:4px 8px}.ime{width:28%;font-weight:600}.oc{width:100px}
+  .oc span{padding:1px 8px;border-radius:9px;font-size:9pt}
+  .da{background:#d8f1df;color:#14632f}.pola{background:#ffedc2;color:#7a5200}.ne{background:#fbdcda;color:#93211b}
+  </style></head><body>
+  <header><h1>${e(NAZIV_KVIZA)}</h1><div>Izvještaj o rezultatima, ${e(p.datum)}<br>Pitanja: ${e(p.izvor)}</div></header>
+  <h2>Konačni poredak</h2>
+  ${redovi ? `<table><thead><tr><th class="br">Mjesto</th><th>Ime / ekipa</th>${krugovi.map(k=>`<th class="br">Krug ${k}</th>`).join('')}<th class="br">Ukupno</th></tr></thead><tbody>${redovi}</tbody></table>` : '<p>Nema prijavljenih ekipa.</p>'}
+  ${p.detalj.length ? '<h2>Odgovori po pitanjima</h2>' + pitanja : ''}
+  </body></html>`;
+}
+
+function stampajIzvjestaj(html){
+  const stari = document.getElementById('izvjestajOkvir'); if(stari) stari.remove();
+  const f = document.createElement('iframe');
+  f.id = 'izvjestajOkvir';
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  f.onload = ()=>{
+    const naslov = document.title;   // naslov postaje ponuđeno ime PDF fajla
+    document.title = 'Izvjestaj_kviza';
+    f.contentWindow.focus(); f.contentWindow.print();
+    setTimeout(()=>{ document.title = naslov; }, 1000);
+  };
+  f.srcdoc = html;
+  document.body.appendChild(f);
+}
+
 async function spremiRezultate(format){
-  format = format === 'csv' ? 'csv' : 'txt';
+  format = (format === 'csv' || format === 'pdf') ? format : 'txt';
   const [pSnap, stSnap, odgSnap, timSnap] = await Promise.all([pitanjaRef.get(), stanjeRef.get(), odgovoriRef.get(), timoviRef.get()]);
   const pd = pSnap.data() || {}, st = stSnap.data() || {}, tim = timSnap.data() || {};
   azurirajBoje(tim);
@@ -830,6 +882,11 @@ async function spremiRezultate(format){
     });
   });
   const dan = new Date();
+  if(format === 'pdf'){
+    const datum = dan.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'}) + '.';
+    stampajIzvjestaj(napraviIzvjestaj({lista, pitIgra, detalj, krugova, datum, izvor:pd.izvor || 'nepoznat', bezHtml}));
+    return;
+  }
   const dd = String(dan.getDate()).padStart(2,'0') + '.' + String(dan.getMonth()+1).padStart(2,'0') + '.' + dan.getFullYear() + '.';
   const iso = dan.getFullYear() + '-' + String(dan.getMonth()+1).padStart(2,'0') + '-' + String(dan.getDate()).padStart(2,'0');
   let t = NAZIV_KVIZA + ' — rezultati\r\n';
@@ -1567,6 +1624,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
           <button class="btn success" id="spremiBtn">💾 Spremi rezultate (.txt)</button>
           <button class="btn success" id="spremiCsvBtn">📊 Spremi rezultate (.csv)</button>
+          <button class="btn success" id="spremiPdfBtn">🖨 Izvještaj (PDF / štampa)</button>
           <button class="btn" id="pocetakBtn">⟲ Povratak na početak kviza</button>
         </div>
       </div>`;
@@ -1574,6 +1632,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       document.getElementById('pocetakBtn').onclick = ()=>upisiStanje({faza:'cekanje'});
       document.getElementById('spremiBtn').onclick = ()=>spremiRezultate('txt');
       document.getElementById('spremiCsvBtn').onclick = ()=>spremiRezultate('csv');
+      document.getElementById('spremiPdfBtn').onclick = ()=>spremiRezultate('pdf');
       document.getElementById('otkrijBtn').onclick = ()=>upisiStanje({otkriveno:Math.min(brPrijavljenih, otk+1)});
       document.getElementById('otkrijSveBtn').onclick = ()=>upisiStanje({otkriveno:brPrijavljenih});
     });
@@ -2122,6 +2181,7 @@ function pokreniEkran(tip){
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
       dugme('spremi', '💾 Spremi (.txt)', 'success', ()=>spremiRezultate('txt'));
       dugme('spremiCsv', '📊 Spremi (.csv)', 'success', ()=>spremiRezultate('csv'));
+      dugme('spremiPdf', '🖨 PDF / štampa', 'success', ()=>spremiRezultate('pdf'));
       dugme('pocetak', '⟲ Povratak na početak', '', ()=>upd({faza:'cekanje'}));
     }
 
