@@ -799,6 +799,40 @@ async function resetKviza(zadrziEkipe){
   await stanjeRef.set({trenutnoPitanje:0, faza:'cekanje', timerSekunde:30, timerKraj:null, timerPauzaSekunde:null, pregledPitanje:1, krug:1, mod:modSad, modOdabran: zadrziEkipe ? odabSad : false});
 }
 
+function izaberiUcesnika(lista, bezHtml, odabrano){
+  const stari = document.getElementById('izborUcesnika'); if(stari) stari.remove();
+  const el = (tag, klasa, tekst)=>{ const x = document.createElement(tag); x.className = klasa; if(tekst) x.textContent = tekst; return x; };
+  const o = el('div', ''); o.id = 'izborUcesnika';
+  const stil = el('style', '');
+  stil.textContent = `
+    #izborUcesnika{position:fixed;inset:0;z-index:9999;background:rgba(5,10,20,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+    #izborUcesnika .iz-k{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;width:100%;max-width:380px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+    #izborUcesnika .iz-n{font-size:1.15rem;font-weight:700;padding:16px 18px 12px}
+    #izborUcesnika .iz-l{overflow:auto;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    #izborUcesnika button{font:inherit;cursor:pointer;background:transparent;color:var(--text);border:0}
+    #izborUcesnika .iz-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 18px}
+    #izborUcesnika .iz-r:hover,#izborUcesnika .iz-r:focus-visible{background:var(--gold-dim);outline:none}
+    #izborUcesnika .iz-t{width:12px;height:12px;border-radius:50%;flex:none}
+    #izborUcesnika .iz-d{display:flex;justify-content:space-between;gap:8px;padding:12px 18px}
+    #izborUcesnika .iz-d button{padding:8px 14px;border-radius:8px;font-size:.95rem}
+    #izborUcesnika .iz-svi{background:var(--gold);color:#062420;font-weight:700}
+    #izborUcesnika .iz-x{color:var(--muted)}`;
+  const k = el('div', 'iz-k'), l = el('div', 'iz-l'), d = el('div', 'iz-d');
+  const zatvori = fn=>()=>{ o.remove(); if(fn) fn(); };
+  lista.forEach(t=>{
+    const r = el('button', 'iz-r'), tacka = el('span', 'iz-t');
+    tacka.style.background = t.hex;
+    r.append(tacka, el('span', '', bezHtml(t.naziv)));
+    r.onclick = zatvori(()=>odabrano(t.key));
+    l.appendChild(r);
+  });
+  const x = el('button', 'iz-x', 'Odustani'); x.onclick = zatvori();
+  d.appendChild(x);
+  if(lista.length){ const svi = el('button', 'iz-svi', 'Štampaj sve'); svi.onclick = zatvori(()=>odabrano(null)); d.appendChild(svi); }
+  k.append(el('div', 'iz-n', 'Čiji izvještaj?'), l, d);
+  o.append(stil, k); document.body.appendChild(o);
+}
+
 function napraviIzvjestaj(p){
   const e = v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const krugovi = Array.from({length:p.krugova}, (_,k)=>k+1);
@@ -808,9 +842,14 @@ function napraviIzvjestaj(p){
     return `<tr class="m${rang}"><td class="br"><span>${rang}</span></td><td>${e(p.bezHtml(t.naziv))}</td>${krugovi.map(k=>`<td class="br">${t.po[k]||0}</td>`).join('')}<td class="br uk">${t.bod}</td><td class="br">${p.pitIgra.length ? Math.round(t.bod*100/(p.pitIgra.length*BODOVI.tacno)) : 0}%</td></tr>`;
   }).join('');
   const boje = {'Tačno':'da', 'Pola':'pola', 'Netačno':'ne'};
-  const pitanja = p.pitIgra.map(q=>`<section><h3>${q.broj}. ${e(p.bezHtml(q.tekst))}</h3>
-    <p>Tačan odgovor: <b>${e(p.bezHtml(q.odgovor))}</b></p>
-    <table class="odg">${p.detalj.filter(d=>d.broj===q.broj).map(d=>`<tr><td class="ime">${e(d.ekipa)}</td><td>${d.ima ? e(d.dat) : '<i>bez odgovora</i>'}</td><td class="oc"><span class="${boje[d.ocjena]||''}">${e(d.ocjena)}</span></td><td class="br">${d.bodovi}</td></tr>`).join('')}</table></section>`).join('');
+  const zaglavlje = `<header><h1>${e(NAZIV_KVIZA)}</h1><div>${p.samo ? 'Pojedinačni izvještaj' : 'Izvještaj o rezultatima'}<br>Datum: ${e(p.datum)} Vrijeme: ${e(p.vrijeme)}<br>Pitanja: ${e(p.izvor)}</div></header>`;
+  const listovi = (p.samo || []).map(kljuc=>{
+    const t = p.lista.find(x=>x.key===kljuc);
+    const mjesto = p.lista.filter(x=>x.bod>t.bod).length + 1;
+    const pct = p.pitIgra.length ? Math.round(t.bod*100/(p.pitIgra.length*BODOVI.tacno)) : 0;
+    return `<div class="list">${zaglavlje}<h2>${e(p.bezHtml(t.naziv))}</h2><p>Mjesto: <b>${mjesto}.</b> &nbsp; Bodovi: <b>${t.bod}</b> &nbsp; Tačnost: <b>${pct}%</b></p>
+      <table class="odg"><thead><tr><th>Pitanje</th><th>Tačan odgovor</th><th>Dat odgovor</th><th>Ocjena</th><th class="br">Bodovi</th></tr></thead><tbody>${p.detalj.filter(d=>d.kljuc===kljuc).map(d=>`<tr><td>${d.broj}. ${e(d.pitanje)}</td><td>${e(d.tacan)}</td><td>${d.ima ? e(d.dat) : '<i>bez odgovora</i>'}</td><td class="oc"><span class="${boje[d.ocjena]||''}">${e(d.ocjena)}</span></td><td class="br">${d.bodovi}</td></tr>`).join('')}</tbody></table></div>`;
+  }).join('');
   return `<!doctype html><html lang="bs"><head><meta charset="utf-8"><title>${e('Izvjestaj ' + p.datum + ' ' + p.vrijeme)}</title><style>
   @page{size:A4;margin:14mm}
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -824,15 +863,14 @@ function napraviIzvjestaj(p){
   .br span{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%}
   .m1 td{background:#fff5d6}.m1 .br span{background:#f2b632}.m2 .br span{background:#cfd5df}.m3 .br span{background:#e0a878}
   tr,section{break-inside:avoid}thead{display:table-header-group}
-  section{margin:0 0 14px}h3{font-size:11pt;margin:0 0 2px;break-after:avoid}section p{margin:0 0 4px;color:#4a5268}
+  .list+.list{break-before:page}section{margin:0 0 14px}h3{font-size:11pt;margin:0 0 2px;break-after:avoid}section p{margin:0 0 4px;color:#4a5268}
   .odg td{font-size:10pt;padding:4px 8px}.ime{width:28%;font-weight:600}.oc{width:100px}
   .oc span{padding:1px 8px;border-radius:9px;font-size:9pt}
   .da{background:#d8f1df;color:#14632f}.pola{background:#ffedc2;color:#7a5200}.ne{background:#fbdcda;color:#93211b}
   </style></head><body>
-  <header><h1>${e(NAZIV_KVIZA)}</h1><div>Izvještaj o rezultatima<br>Datum: ${e(p.datum)} Vrijeme: ${e(p.vrijeme)}<br>Pitanja: ${e(p.izvor)}</div></header>
+  ${p.samo ? listovi : `${zaglavlje}
   <h2>Konačni poredak</h2>
-  ${redovi ? `<table><thead><tr><th class="br">Mjesto</th><th>Ime / ekipa</th>${krugovi.map(k=>`<th class="br">Krug ${k}</th>`).join('')}<th class="br">Bodovi</th><th class="br">Tačnost</th></tr></thead><tbody>${redovi}</tbody></table>` : '<p>Nema prijavljenih ekipa.</p>'}
-  ${p.detalj.length ? '<h2>Odgovori po pitanjima</h2>' + pitanja : ''}
+  ${redovi ? `<table><thead><tr><th class="br">Mjesto</th><th>Ime / ekipa</th>${krugovi.map(k=>`<th class="br">Krug ${k}</th>`).join('')}<th class="br">Bodovi</th><th class="br">Tačnost</th></tr></thead><tbody>${redovi}</tbody></table>` : '<p>Nema prijavljenih ekipa.</p>'}`}
   </body></html>`;
 }
 
@@ -851,7 +889,7 @@ function stampajIzvjestaj(html, ime){
   document.body.appendChild(f);
 }
 
-async function spremiRezultate(){
+async function spremiRezultate(vrsta){
   const [pSnap, stSnap, odgSnap, timSnap] = await Promise.all([pitanjaRef.get(), stanjeRef.get(), odgovoriRef.get(), timoviRef.get()]);
   const pd = pSnap.data() || {}, st = stSnap.data() || {}, tim = timSnap.data() || {};
   azurirajBoje(tim);
@@ -876,15 +914,17 @@ async function spremiRezultate(){
   pitIgra.forEach(q=>{
     lista.forEach(e=>{
       const o = sviOdg.find(x=>x.pitanje===q.broj && x.boja===e.key);
-      detalj.push({krug:Math.ceil(q.broj/poK), broj:q.broj, pitanje:bezHtml(q.tekst), tacan:bezHtml(q.odgovor), ekipa:bezHtml(e.naziv),
+      detalj.push({kljuc:e.key, krug:Math.ceil(q.broj/poK), broj:q.broj, pitanje:bezHtml(q.tekst), tacan:bezHtml(q.odgovor), ekipa:bezHtml(e.naziv),
         dat:o ? bezHtml(o.tekst) : '', ima:!!o, ocjena:o ? (OCJ[o.ocjena] || 'Neocijenjeno') : '', bodovi:o ? (BODOVI[o.ocjena] || 0) : 0});
     });
   });
   const dan = new Date();
   const vrijeme = String(dan.getHours()).padStart(2,'0') + ':' + String(dan.getMinutes()).padStart(2,'0');
   const datum = String(dan.getDate()).padStart(2,'0') + '.' + String(dan.getMonth()+1).padStart(2,'0') + '.' + dan.getFullYear() + '.';
-  const ime = 'Izvjestaj_Open Quiza_' + datum.slice(0,-1) + '_' + vrijeme.replace(':','-');
-  stampajIzvjestaj(napraviIzvjestaj({lista, pitIgra, detalj, krugova, datum, vrijeme, izvor:pd.izvor || 'nepoznat', bezHtml}), ime);
+  const ime = 'Izvjestaj_kviza_' + datum.slice(0,-1) + '_' + vrijeme.replace(':','-');
+  const p = {lista, pitIgra, detalj, krugova, datum, vrijeme, izvor:pd.izvor || 'nepoznat', bezHtml};
+  if(vrsta !== 'pojedinacni'){ stampajIzvjestaj(napraviIzvjestaj(p), ime); return; }
+  izaberiUcesnika(lista, bezHtml, kljuc=>stampajIzvjestaj(napraviIzvjestaj({...p, samo: kljuc ? [kljuc] : lista.map(t=>t.key)}), ime + '_pojedinacni'));
 }
 
 if(ULOGA==='nastavnik'){
@@ -1571,13 +1611,15 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         }).join('')}
         <div class="btnrow">
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
-          <button class="btn success" id="spremiPdfBtn">🖨 Izvještaj (PDF / štampa)</button>
+          <button class="btn success" id="spremiPdfBtn">🖨 PDF za sve</button>
+          <button class="btn success" id="spremiPojBtn">🖨 PDF pojedinačni</button>
           <button class="btn" id="pocetakBtn">⟲ Povratak na početak kviza</button>
         </div>
       </div>`;
       document.getElementById('natragBtn').onclick = ()=>upisiStanje({faza:'pregled'});
       document.getElementById('pocetakBtn').onclick = ()=>upisiStanje({faza:'cekanje'});
-      document.getElementById('spremiPdfBtn').onclick = ()=>spremiRezultate();
+      document.getElementById('spremiPdfBtn').onclick = ()=>spremiRezultate('ukupni');
+      document.getElementById('spremiPojBtn').onclick = ()=>spremiRezultate('pojedinacni');
       document.getElementById('otkrijBtn').onclick = ()=>upisiStanje({otkriveno:Math.min(brPrijavljenih, otk+1)});
       document.getElementById('otkrijSveBtn').onclick = ()=>upisiStanje({otkriveno:brPrijavljenih});
     });
@@ -2124,7 +2166,8 @@ function pokreniEkran(tip){
       dugme('otkrij', otk>=Nt ? '🎬 Sve otkriveno' : `🎬 Otkrij sljedeće (${otk}/${Nt})`, 'primary', ()=>upd({otkriveno:Math.min(Nt,otk+1)}), otk>=Nt);
       dugme('otkrijSve', 'Otkrij sve', '', ()=>upd({otkriveno:Nt}), otk>=Nt);
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
-      dugme('spremiPdf', '🖨 PDF / štampa', 'success', ()=>spremiRezultate());
+      dugme('spremiPdf', '🖨 PDF za sve', 'success', ()=>spremiRezultate('ukupni'));
+      dugme('spremiPoj', '🖨 PDF pojedinačni', 'success', ()=>spremiRezultate('pojedinacni'));
       dugme('pocetak', '⟲ Povratak na početak', '', ()=>upd({faza:'cekanje'}));
     }
 
