@@ -210,7 +210,7 @@
   .rangred.mojtim { outline:4px solid var(--gold); }
   .mjesto { font-weight:900; width:36px; }
   /* nastavnički panel: kompaktan raspored aktivnog pitanja */
-  .ap-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin:6px auto 14px;max-width:1000px;text-align:left}
+  .ap-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:6px auto 14px;max-width:1000px;text-align:left}
   .ap-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
   .ap-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
   .ap-lbl{font:800 .75rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -219,7 +219,9 @@
   .ap-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:2px solid;font-weight:700;font-size:.85rem}
   .ap-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .ap-row .btn,.ap-acts .btn,.ap-dno .btn{margin:0}
-  .ap-row #startTimerBtn{flex:1;justify-content:center}
+  .ap-row.ap-tajmer .btn{flex:1;min-width:110px;height:52px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .ap-sek #tsec2{width:80px;height:52px;margin:0;padding:0;box-sizing:border-box;text-align:center;font:900 1.7rem 'Inter',sans-serif;border-radius:12px}
+  #kontrole #kSek{font-weight:900;font-size:1.2rem;text-align:center}
   .ap-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
   .ap-mali{padding:8px 14px !important;font-size:.9rem !important}
   .ap-sek{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:.9rem}
@@ -501,6 +503,50 @@
   .mini-panel.otvoren { transform:translateX(0); }
   .mini-tab { position:absolute; left:-30px; top:50vh; margin-top:-30px; width:30px; height:60px; padding:0; display:flex; align-items:center; justify-content:center; background:#fb7185; border:2px solid #fb7185; border-right:none; border-radius:12px 0 0 12px; color:#0b1220; font-size:1.5rem; font-weight:900; line-height:1; cursor:pointer; box-shadow:-3px 0 10px rgba(0,0,0,.35); }
   .mini-panel.otvoren .mini-tab { background:var(--akc2); border-color:var(--akc2); color:#fff; }
+
+  /* ===== v8: TV ekran "Sve" ===== */
+  .ek-sve .ek-dolje { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .ek-sve .ek-dolje.s-tajmerom { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:1.2vw; }
+  .ek-krug { --p:100; align-self:start; position:relative; width:23vh; height:23vh; border-radius:50%; display:grid; place-items:center; color:var(--gold); background:conic-gradient(currentColor calc(var(--p)*1%), var(--bg2) 0); box-shadow:0 0 0 .8vh var(--gold-dim); }
+  .ek-krug::before { content:""; position:absolute; inset:1.7vh; border-radius:50%; background:var(--card); }
+  .ek-krug span { position:relative; font-weight:900; font-size:calc(5.8vh * var(--f,1)); font-variant-numeric:tabular-nums; }
+  .ek-krug.mutan { color:var(--muted); box-shadow:none; }
+  .ek-krug.mutan span { font-size:calc(4.6vh * var(--f,1)); }
+  .ek-krug.kraj { color:#fb923c; box-shadow:0 0 0 .8vh rgba(251,146,60,.2); }
+  .ek-krug.hitno { color:var(--bad-ink); box-shadow:0 0 0 .8vh rgba(248,113,113,.22); animation:pulsT 1s infinite; }
+  @media (min-width:701px){
+    .ek-sve .ek-dolje.veca .ek-naslov { font-size:calc(min(2vw,3.6vh) * var(--f,1)); }
+    .ek-sve .ek-lista.dvije, .ek-sve .ek-lista.rang { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .ek-sve .ek-lista.dvije:not(.gusto) .ek-ekipa, .ek-sve .ek-lista.rang:not(.gusto) .ek-rang { font-size:calc(min(1.9vw,4vh) * var(--f,1)); padding:1.1vh .7vw; gap:.5vw; min-width:0; overflow-wrap:anywhere; }
+    .ek-sve .ek-lista.rang:not(.gusto) .ek-rang .mj { width:1.1em; }
+    .ek-sve .ek-lista.rang .bod { display:flex; flex-direction:column; align-items:flex-end; line-height:1; white-space:nowrap; }
+    .ek-sve .ek-lista.rang .bod small { font-size:.5em; opacity:.85; }
+    .ek-sve .ek-lista.rang .bod small:empty { display:none; }
+    .ek-sve .ek-uc span { font-size:calc(min(2.3vw,4.2vh) * var(--f,1)); }
+  }
+  @media (max-width:700px){
+    .ek-sve .ek-dolje.s-tajmerom { grid-template-columns:1fr; }
+    .ek-krug { width:130px; height:130px; justify-self:center; }
+    .ek-krug::before { inset:10px; }
+    .ek-krug span, .ek-krug.mutan span { font-size:2rem; }
+  }
+  /* ===== v9: rang lista u jednom redu ===== */
+  .ek-rang, .mini-rang, .rangred { flex-wrap:nowrap; }
+  .ek-rang .ime, .mini-rang .ime, .rangred .ime { flex:1 1 0; min-width:0; white-space:nowrap; overflow:hidden; overflow-wrap:normal; text-align:left; }
+  .ek-rang .mj, .ek-rang .bod, .mini-rang .mj, .mini-rang .bod, .rangred .mjesto, .rangred b { flex:none; white-space:nowrap; }
+  .ek-rang .bod small { font-size:.7em; }
+  .ek-sve .ek-lista.rang .bod { flex-direction:row; align-items:baseline; gap:.3em; }
+  .ek-sve .ek-lista.rang .bod small { font-size:.7em; }
+  @media (min-width:701px){ .ek-sve .ek-lista.rang:not(.gusto):not(:has(> :nth-child(7))) { grid-template-columns:minmax(0,1fr); } }
+  /* ===== v11: tačan odgovor u zelenom polju ===== */
+  .ap-tacan, .tacanOdg, .ek-tacan.zeleno, .mini-tacan { background:var(--ok); color:#0b2f22; border:2px solid var(--ok); border-radius:14px; padding:12px 18px; font-weight:800; overflow-wrap:anywhere; }
+  .ap-tacan *, .tacanOdg *, .ek-tacan.zeleno *, .mini-tacan * { color:inherit !important; }
+  /* ===== v12: komande voditelja u jednom redu ===== */
+  @media (min-width:901px){
+    #kontrole { flex-wrap:nowrap; gap:6px; }
+    #kontrole .btn { flex:none; white-space:nowrap; font-size:clamp(.74rem,1vw,.95rem); padding:8px clamp(7px,.7vw,14px); }
+    #kontrole label, #kontrole .hint { white-space:nowrap; font-size:clamp(.7rem,.9vw,.9rem); }
+  }
 </style>
 
 
@@ -508,7 +554,7 @@
 </head>
 <body>
 <div id="app">Učitavanje...</div>
-<footer id="eclFooter">E-clectica 2026 ®️</footer>
+<footer id="eclFooter">E-clectica 2026 ®️ · v12</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -748,6 +794,12 @@ function fmtT(sek){
   sek = Math.max(0, Math.round(sek||0));
   return String(Math.floor(sek/60)).padStart(2,'0') + ':' + String(sek%60).padStart(2,'0');
 }
+function tajmerRadi(st){ return !!st.timerKraj && st.timerKraj - Date.now() >= 500; }
+function playPauza(st, sek){
+  if(tajmerRadi(st)) return {timerKraj:null, timerPauzaSekunde:Math.round((st.timerKraj-Date.now())/1000)};
+  if(!st.timerKraj && st.timerPauzaSekunde>0) return {timerKraj:Date.now()+st.timerPauzaSekunde*1000, timerPauzaSekunde:null};
+  return {timerSekunde:sek, timerKraj:Date.now()+sek*1000, timerPauzaSekunde:null};
+}
 function pokreniTimerPrikaz(krajMs, elId){
   if(timerInterval) clearInterval(timerInterval);
   // pamti se zadnja odsvirana sekunda za ovaj tajmer, da se ton ne ponovi kad se ekran iscrta iznova
@@ -760,17 +812,17 @@ function pokreniTimerPrikaz(krajMs, elId){
     el.textContent = fmtT(s);
     const okvir = el.parentElement;
     if(okvir){ okvir.classList.toggle('kraj', s<=10 && s>5); okvir.classList.toggle('hitno', s<=5); }
+    const uk = Math.max((STANJE_ZADNJE && STANJE_ZADNJE.timerSekunde) || 0, s, 1);
+    if(okvir) okvir.style.setProperty('--p', Math.min(100, s/uk*100));
     const bar = document.getElementById('timerBar');
-    if(bar){
-      const uk = Math.max((STANJE_ZADNJE && STANJE_ZADNJE.timerSekunde) || 0, s, 1);
-      bar.style.width = Math.min(100, s/uk*100) + '%';
-    }
+    if(bar) bar.style.width = Math.min(100, s/uk*100) + '%';
     if(s>=1 && s<=5 && s!==zadnjaSekunda){ zadnjaSekunda=pokreniTimerPrikaz.zadnja=s; beep(s<=2 ? 1175 : 880, 180, 0.3, 'square'); }
     if(s===0 && zadnjaSekunda!==0){
       zadnjaSekunda=pokreniTimerPrikaz.zadnja=0;
       beep(300, 900, 0.4, 'sawtooth'); setTimeout(function(){ beep(220, 900, 0.4, 'sawtooth'); }, 350);
       clearInterval(timerInterval);
     }
+    if(s===0) document.querySelectorAll('[data-play], [data-a="play"]').forEach(b=>{ b.textContent='▶ Play'; b.classList.add('primary'); });
   }
   tick();
   timerInterval = setInterval(tick, 1000);
@@ -1421,16 +1473,15 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         <div class="ap-card">
           <div class="ap-hd"><span class="ap-lbl">Tajmer i tok</span>
             ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
-              stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ ${fmtT(stanje.timerPauzaSekunde)}</div>` : ''}
+              stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ ${fmtT(stanje.timerPauzaSekunde)}</div>` : `<div class="timer">${fmtT(stanje.timerSekunde)}</div>`}
           </div>
-          <div class="ap-row">
+          <div class="ap-row ap-tajmer">
             <label class="ap-sek">Vrijeme <input id="tsec2" type="number" value="${stanje.timerSekunde}" min="5" style="width:70px"> s</label>
-            ${stanje.timerKraj ? `<button class="btn" id="pauzaTimerBtn">⏸ Pauziraj</button>` :
-              stanje.timerPauzaSekunde ? `<button class="btn" id="nastaviTimerBtn">▶ Nastavi (${stanje.timerPauzaSekunde}s)</button>` : ''}
-            <button class="btn ${stanje.timerKraj||stanje.timerPauzaSekunde ? '' : 'primary'}" id="startTimerBtn">▶ Pokreni novi tajmer</button>
+            ${tajmerRadi(stanje) ? `<button class="btn" id="playTimerBtn" data-play>⏸ Pauza</button>` : `<button class="btn primary" id="playTimerBtn" data-play>▶ Play</button>`}
+            <button class="btn" id="resetTimerBtn">↺ Reset</button>
           </div>
-          <div class="ap-row">
-            ${stanje.autoplay ? `<span class="oznaka-tip">⏭ AUTOPLAY UKLJUČEN</span><button class="btn" id="apIskljuciBtn">⏹ Isključi autoplay</button>` : `<button class="btn" id="apUkljuciBtn">⏭ Uključi autoplay</button>`}
+          <div class="ap-row ap-tajmer">
+            ${stanje.autoplay ? `<button class="btn primary" id="apIskljuciBtn">⏹ Isključi autoplay</button>` : `<button class="btn" id="apUkljuciBtn">⏭ Uključi autoplay</button>`}
           </div>
         </div>
       </div>
@@ -1448,19 +1499,9 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       bx.style.display = otv ? 'block' : 'none';
       tacanBtn.textContent = otv ? '🙈 Sakrij tačan odgovor' : '👁 Prikaži tačan odgovor';
     };
-    document.getElementById('startTimerBtn').onclick = async ()=>{
-      const sek = parseInt(document.getElementById('tsec2').value)||stanje.timerSekunde;
-      await upisiStanje({timerSekunde:sek, timerKraj:Date.now()+sek*1000, timerPauzaSekunde:null});
-    };
-    const pauzaBtn = document.getElementById('pauzaTimerBtn');
-    if(pauzaBtn) pauzaBtn.onclick = async ()=>{
-      const ostatak = Math.max(0, Math.round((stanje.timerKraj - Date.now())/1000));
-      await upisiStanje({timerKraj:null, timerPauzaSekunde:ostatak});
-    };
-    const nastaviBtn = document.getElementById('nastaviTimerBtn');
-    if(nastaviBtn) nastaviBtn.onclick = async ()=>{
-      await upisiStanje({timerKraj:Date.now()+stanje.timerPauzaSekunde*1000, timerPauzaSekunde:null});
-    };
+    const sekUnos = ()=> Math.max(5, parseInt(document.getElementById('tsec2').value)||stanje.timerSekunde||45);
+    document.getElementById('playTimerBtn').onclick = ()=>upisiStanje(playPauza(stanje, sekUnos()));
+    document.getElementById('resetTimerBtn').onclick = ()=>upisiStanje({timerSekunde:sekUnos(), timerKraj:null, timerPauzaSekunde:null});
     const tkAuto = ()=> stanje.autoplay ? Date.now()+(stanje.timerSekunde||45)*1000 : null;
     const apIsk = document.getElementById('apIskljuciBtn');
     if(apIsk) apIsk.onclick = ()=>stanjeRef.update({autoplay:false});
@@ -1564,7 +1605,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
       const lista = BOJE.filter(b=>jeUcesnik(b,timoviN,stanje)).map(b=>({...b, bod:bodovi[b.key]||0})).sort((a,b)=>b.bod-a.bod);
       const imaJosRundi = krugZavrsen < brKrugova();
       app.innerHTML = `<div class="wrap">${ekrOznaka('Nastavnički ekran')}<h1>📊 Međurezultat — kraj ${krugZavrsen}. Kruga</h1>
-        ${lista.map((t,i)=>`<div class="rangred" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mjesto">${i+1}.</span> ${t.naziv} — <b>${t.bod} bodova${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>`).join('')}
+        ${lista.map((t,i)=>`<div class="rangred" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mjesto">${i+1}.</span> <span class="ime">${t.naziv}</span> <b>${t.bod} bodova${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>`).join('')}
         <div class="btnrow">
           <button class="btn" id="natragBtn">← Nazad na pregled</button>
           ${imaJosRundi ? `<button class="btn primary" id="sljedecaRundaBtn">▶ Pokreni Krug ${krugZavrsen+1}</button>` : ''}
@@ -1605,7 +1646,7 @@ Pitanje 2? | Odgovor 2">${escapeHtml(sirovTekst)}</textarea>
         ${lista.map((t,i)=>{
           const detaljno = Array.from({length:Math.min(brKrugova(), stanje.krug||brKrugova())}, (_,k)=>`R${k+1}: ${t.bodPoKrugu[k+1]||0}`).join(' · ');
           return `<div class="rangred" style="background:${t.hex};color:${tamnoText(t.key)};flex-direction:column;align-items:flex-start;gap:4px">
-            <div><span class="mjesto">${i+1}.</span> ${t.naziv} — <b>${t.bod} bodova${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>
+            <div><span class="mjesto">${i+1}.</span> <span class="ime">${t.naziv}</span> <b>${t.bod} bodova${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>
             <div style="font-weight:600;font-size:.95rem;opacity:.85">${detaljno}</div>
           </div>`;
         }).join('')}
@@ -1837,7 +1878,7 @@ function pokreniEkran(tip){
       (f==='aktivno' && p && p.povezi ? `<div class="ek-uputa">🔗 Poveži: upiši 4 pojma odvojena zarezom</div>` : '') +
       (f==='aktivno' && p && p.dva ? `<div class="ek-uputa">2️⃣ Traže se DVA odgovora: upiši ih odvojene zarezom</div>` : '') +
       (f==='aktivno' && p && p.tri ? `<div class="ek-uputa">3️⃣ Traže se TRI odgovora: upiši ih odvojene zarezom</div>` : '') +
-      (f==='pregled' && p ? `<div class="ek-tacan">Tačan odgovor: <b>${p.odgovor}</b></div>` : '');
+      (f==='pregled' && p ? `<div class="ek-tacan zeleno">Tačan odgovor: <b>${p.odgovor}</b></div>` : '');
   }
 
   let miniPanel = false;   // bočni panel s odgovorima: pamti se i kad se ekran iscrta iznova
@@ -1976,7 +2017,14 @@ function pokreniEkran(tip){
   }
 
 
-  function viewOdgovori(){
+  function viewKrug(){
+    if(stanje.timerKraj) return `<div class="ek-krug"><span id="timerNum"></span></div>`;
+    const pauza = stanje.timerPauzaSekunde;
+    const p = pauza ? Math.min(100, pauza/Math.max(1,stanje.timerSekunde)*100) : 100;
+    return `<div class="ek-krug mutan" style="--p:${p}"><span>${pauza ? '⏸ '+fmtT(pauza) : fmtT(stanje.timerSekunde)}</span></div>`;
+  }
+
+  function viewOdgovori(sve){
     const f = stanje.faza, tim = prijavljene();
     if(f==='cekanje'){
       if(pojedinacno()) return `<div class="ek-naslov">🧑‍🎓 Solo · prijavljeno: ${tim.length}</div>
@@ -1984,7 +2032,7 @@ function pokreniEkran(tip){
       return `<div class="ek-naslov">👥 Teams · prijavljeno: ${tim.length} / ${BOJE_OSNOVNE.length}</div>
         <div class="ek-lista dvije">${BOJE_OSNOVNE.map(b=>{
           const zauzeta = !!timovi[b.key];
-          return `<div class="ek-ekipa ${zauzeta?'':'prazno'}" style="border-left-color:${b.hex}"><span class="ime">${b.naziv}</span><span class="stat">${zauzeta?'✓ prijavljena':'slobodno'}</span></div>`;
+          return `<div class="ek-ekipa ${zauzeta?'':'prazno'}" style="border-left-color:${b.hex}"><span class="ime">${b.naziv}</span><span class="stat">${zauzeta?(sve?'✓':'✓ prijavljena'):(sve?'':'slobodno')}</span></div>`;
         }).join('')}</div>`;
     }
     if(f==='aktivno'){
@@ -1993,10 +2041,10 @@ function pokreniEkran(tip){
         stanje.timerPauzaSekunde ? `<div class="ek-timer mutan"><span>⏸ ${fmtT(stanje.timerPauzaSekunde)}</span><div class="ek-tbar"><i style="width:${Math.min(100, stanje.timerPauzaSekunde/Math.max(1,stanje.timerSekunde)*100)}%"></i></div></div>` :
         `<div class="ek-timer mutan"><span>${fmtT(stanje.timerSekunde)}</span><div class="ek-tbar"><i style="width:100%"></i></div></div>`;
       const k = tim.filter(b=>odg.some(o=>o.boja===b.key)).length;
-      return `${timer}<div class="ek-naslov" style="text-align:center">Odgovorilo ${k} / ${tim.length} ${pojedinacno()?'prijavljenih':'ekipa'}</div>
+      return `${sve?'':timer}<div class="ek-naslov" style="text-align:center">Odgovorilo ${k} / ${tim.length} ${pojedinacno()?'prijavljenih':'ekipa'}</div>
         <div class="ek-lista dvije${tim.length>12?' gusto':''}">${tim.map(b=>{
           const gotovo = odg.some(o=>o.boja===b.key);
-          return `<div class="ek-ekipa ${gotovo?'tacno':''}" style="border-left-color:${b.hex}"><span class="ime">${b.naziv}</span><span class="stat">${gotovo?'✓ poslano':'čeka se…'}</span></div>`;
+          return `<div class="ek-ekipa ${gotovo?'tacno':''}" style="border-left-color:${b.hex}"><span class="ime">${b.naziv}</span><span class="stat">${gotovo?(sve?'✓':'✓ poslano'):(sve?'…':'čeka se…')}</span></div>`;
         }).join('')}</div>`;
     }
     // pregled, međurezultat i rang: odgovori na pitanje koje se trenutno pregleda
@@ -2017,9 +2065,9 @@ function pokreniEkran(tip){
     const lista = BOJE.filter(b=>timovi[b.key]).map(b=>({...b, bod:m[b.key]})).sort((a,b)=>b.bod-a.bod);
     if(!lista.length) return `<div class="ek-naslov">Rang lista</div><div class="ek-naslov">${pojedinacno()?'Čeka se prijava…':'Čeka se prijava ekipa…'}</div>`;
     let rang = 0, prev = null;
-    return `<div class="ek-naslov">Rang lista</div><div ${gustoL(lista.length)}>${lista.map((t,i)=>{
+    return `<div class="ek-naslov">Rang lista</div><div ${stanje.faza==='cekanje'||stanje.faza==='aktivno' ? gustoL(lista.length).replace('ek-lista','ek-lista rang') : gustoL(lista.length)}>${lista.map((t,i)=>{
       if(t.bod !== prev){ rang = i+1; prev = t.bod; }
-      return `<div class="ek-rang" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mj">${rang}.</span>${t.naziv}<span class="bod">${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</span></div>`;
+      return `<div class="ek-rang" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mj">${rang}.</span><span class="ime">${t.naziv}</span><span class="bod">${t.bod}<small>${postotak(t.bod, stanje, poKrugu, pitanja.length)}</small></span></div>`;
     }).join('')}</div>`;
   }
 
@@ -2048,7 +2096,7 @@ function pokreniEkran(tip){
       }
       const pob = mjesta[i]===1 && otk===N && !cekaPobjednika;
       const anim = (novo && otk<N && i===N-otk) || (animirajPob && i===0);
-      return `<div class="ek-rang${anim?' novo':''}${pob?' pobjednik':''}" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mj">${mjesta[i]}.</span>${pob?'👑 ':''}${t.naziv}<span class="bod">${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</span></div>`;
+      return `<div class="ek-rang${anim?' novo':''}${pob?' pobjednik':''}" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mj">${mjesta[i]}.</span><span class="ime">${pob?'👑 ':''}${t.naziv}</span><span class="bod">${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</span></div>`;
     });
     animirajPob = false; zadnjeOtk = otk;
     return `<div class="ek-naslov" style="text-align:center">🏆 Konačni poredak${otk===N && !cekaPobjednika ? ' — čestitamo!' : ''}</div><div ${gustoL(N)}>${redovi.join('')}</div>`;
@@ -2086,7 +2134,7 @@ function pokreniEkran(tip){
     document.addEventListener('keydown', e=>{
       if(!stanje || e.target.tagName==='INPUT') return;
       const a = akcije;
-      if(e.code==='Space'){ e.preventDefault(); (a.pauza || a.nastavi || a.timer || a.otkrij || (()=>{}))(); }
+      if(e.code==='Space'){ e.preventDefault(); (a.play || a.otkrij || (()=>{}))(); }
       else if(e.key==='ArrowRight') (a.next || a.pnext || a.otkrij || (()=>{}))();
       else if(e.key==='ArrowLeft') (a.prev || a.pprev || (()=>{}))();
     });
@@ -2116,12 +2164,9 @@ function pokreniEkran(tip){
     } else if(f==='aktivno'){
       const brojUKrugu = ((n-1) % poKrugu) + 1;
       unos();
-      if(stanje.timerKraj) dugme('pauza', '⏸ Pauziraj', '',
-        ()=>upd({timerKraj:null, timerPauzaSekunde:Math.max(0, Math.round((stanje.timerKraj-Date.now())/1000))}));
-      else if(stanje.timerPauzaSekunde) dugme('nastavi', `▶ Nastavi (${stanje.timerPauzaSekunde}s)`, '',
-        ()=>upd({timerKraj:Date.now()+stanje.timerPauzaSekunde*1000, timerPauzaSekunde:null}));
-      dugme('timer', '▶ Pokreni tajmer', (stanje.timerKraj||stanje.timerPauzaSekunde) ? '' : 'primary',
-        ()=>upd({timerSekunde:sek(), timerKraj:Date.now()+sek()*1000, timerPauzaSekunde:null}));
+      dugme('play', tajmerRadi(stanje) ? '⏸ Pauza' : '▶ Play', tajmerRadi(stanje) ? '' : 'primary',
+        ()=>upd(playPauza(stanje, sek())));
+      dugme('reset', '↺ Reset', '', ()=>upd({timerSekunde:sek(), timerKraj:null, timerPauzaSekunde:null}));
       dugme('apTog2', stanje.autoplay ? '⏹ Isključi autoplay' : '⏭ Uključi autoplay', stanje.autoplay ? 'primary' : '',
         ()=>{
           if(stanje.autoplay){ stanjeRef.update({autoplay:false}); return; }
@@ -2152,9 +2197,8 @@ function pokreniEkran(tip){
         if(!confirm('Označiti SVE odgovore na ovom pitanju kao netačne? Ovo prepisuje postojeće ocjene.')) return;
         await grupnaOcjena(odgovori.filter(o=>o.pitanje===pq).map(o=>({id:o.id, stara:o.ocjena, nova:'netacno'})), 'sve netačno');
       });
-      dugme('rang', jeZadnjaRunda ? '🏆 Konačna rang lista' : `🏆 Međurezultat (kraj ${krug}. kruga)`, 'success',
+      dugme('rang', jeZadnjaRunda ? '🏆 Konačna rang lista' : `🏆 MR - ${krug}. krug`, 'success',
         ()=>upd((jeZadnjaRunda ? {faza:'rang', otkriveno:0} : {faza:'medjurang'})));
-      h += `<span class="hint">Ocjene: ✓ ± ✗ pored svakog odgovora</span>`;
     } else if(f==='medjurang'){
       dugme('nazad', '← Nazad na pregled', '', ()=>upd({faza:'pregled'}));
       if(krug < brKrugova()) dugme('sljedeci', `▶ Pokreni ${krug+1}. krug`, 'primary',
@@ -2171,7 +2215,7 @@ function pokreniEkran(tip){
       dugme('pocetak', '⟲ Povratak na početak', '', ()=>upd({faza:'cekanje'}));
     }
 
-    if(UNDO.length) dugme('undo', '↩ Poništi: '+UNDO[UNDO.length-1].opis, '', ()=>ponistiZadnje());
+    if(UNDO.length) dugme('undo', '↩ Poništi', '', ()=>ponistiZadnje());
     akcije = akc;   // uvijek svježe funkcije, čak i kad se HTML trake ne mijenja
     if(h !== zadnjiHtml){
       traka.innerHTML = h; zadnjiHtml = h;
@@ -2202,8 +2246,9 @@ function pokreniEkran(tip){
     else if(tip==='rezultati') app.innerHTML = `<div class="ek-jedan">${ekrOznaka('Kviz uživo')}${viewRezultati()}</div>`;
     else app.innerHTML = `<div class="ek-sve">
       <div class="ek-panel ek-gore">${ekrOznaka('Kviz uživo')}${viewPitanjeZaSve()}</div>
-      <div class="ek-dolje">
-        <div class="ek-panel">${viewOdgovori()}</div>
+      <div class="ek-dolje${stanje.faza==='aktivno'?' s-tajmerom veca':(stanje.faza==='cekanje'?' veca':'')}">
+        <div class="ek-panel">${viewOdgovori(true)}</div>
+        ${stanje.faza==='aktivno' ? viewKrug() : ''}
         <div class="ek-panel">${viewRezultati()}</div>
       </div></div>`;
     if(stanje.faza==='aktivno' && stanje.timerKraj && document.getElementById('timerNum')) pokreniTimerPrikaz(stanje.timerKraj, 'timerNum');
@@ -2479,7 +2524,7 @@ function pokreniEkipu(){
       snap.forEach(d=>{ const o=d.data(); bodovi[o.boja]=(bodovi[o.boja]||0)+(BODOVI[o.ocjena]||0); });
       const lista = BOJE.filter(b=>jeUcesnik(b,timovi,stanje)).map(b=>({...b, bod:bodovi[b.key]||0})).sort((a,b)=>b.bod-a.bod);
       app.innerHTML = `<div class="wrap">${bedz()}<h1>📊 Međurezultat — kraj ${krugZavrsen}. Kruga</h1>
-        ${lista.map((t,i)=>`<div class="rangred ${t.key===mojaBoja?'mojtim':''}" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mjesto">${i+1}.</span> ${t.naziv} — <b>${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>`).join('')}
+        ${lista.map((t,i)=>`<div class="rangred ${t.key===mojaBoja?'mojtim':''}" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mjesto">${i+1}.</span> <span class="ime">${t.naziv}</span> <b>${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>`).join('')}
         <p style="color:var(--muted)">Čekaj da nastavnik pokrene sljedeću rundu...</p>
       </div>`;
       vezistiPromjenuBoje();
@@ -2502,7 +2547,7 @@ function pokreniEkipu(){
       snap.forEach(d=>{ const o=d.data(); bodovi[o.boja]=(bodovi[o.boja]||0)+(BODOVI[o.ocjena]||0); });
       const lista = BOJE.filter(b=>jeUcesnik(b,timovi,stanje)).map(b=>({...b, bod:bodovi[b.key]||0})).sort((a,b)=>b.bod-a.bod);
       app.innerHTML = `<div class="wrap">${bedz()}<h1>🏆 Rang lista</h1>
-        ${lista.map((t,i)=>`<div class="rangred ${t.key===mojaBoja?'mojtim':''}" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mjesto">${i+1}.</span> ${t.naziv} — <b>${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>`).join('')}
+        ${lista.map((t,i)=>`<div class="rangred ${t.key===mojaBoja?'mojtim':''}" style="background:${t.hex};color:${tamnoText(t.key)}"><span class="mjesto">${i+1}.</span> <span class="ime">${t.naziv}</span> <b>${t.bod}${postotak(t.bod, stanje, poKrugu, pitanja.length)}</b></div>`).join('')}
       </div>`;
       vezistiPromjenuBoje();
     });
@@ -2709,6 +2754,25 @@ function konfete(){
 })();
 pratiVezu();
 osvjeziUndo();
+</script>
+<script>
+/* v9: duga imena se smanjuju dok ne stanu u jedan red */
+(function(){
+  function uklopi(){
+    document.querySelectorAll('.ek-rang .ime, .mini-rang .ime, .rangred .ime').forEach(function(el){
+      el.style.fontSize='';
+      var p=100;
+      while(el.clientWidth && el.scrollWidth>el.clientWidth && p>35){ p-=4; el.style.fontSize=p+'%'; }
+    });
+  }
+  var ceka=0;
+  function zakazi(){ if(!ceka) ceka=requestAnimationFrame(function(){ ceka=0; uklopi(); }); }
+  new MutationObserver(zakazi).observe(document.body,{childList:true,subtree:true});
+  addEventListener('resize',zakazi);
+  document.addEventListener('click',zakazi);
+  document.addEventListener('transitionend',zakazi);
+  if(document.fonts) document.fonts.ready.then(zakazi);
+})();
 </script>
 </body>
 </html>
