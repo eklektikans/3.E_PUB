@@ -547,6 +547,30 @@
     #kontrole .btn { flex:none; white-space:nowrap; font-size:clamp(.74rem,1vw,.95rem); padding:8px clamp(7px,.7vw,14px); }
     #kontrole label, #kontrole .hint { white-space:nowrap; font-size:clamp(.7rem,.9vw,.9rem); }
   }
+
+  /* ===== kartica za odgovor (ekran ekipe/učenika) ===== */
+  .kt-krug{text-align:center;color:var(--muted);font-weight:700;font-size:.95rem;margin:0 0 10px}
+  .kt,.kt-krug~.pitanje-ucenik{max-width:640px;margin-left:auto;margin-right:auto}
+  .kt-krug~.pitanje-ucenik{margin-top:0;margin-bottom:12px;border-top:4px solid var(--gold);overflow-wrap:anywhere}
+  .kt{--c:var(--gold-ink);background:var(--card);border:2px solid var(--c);border-radius:20px;overflow:hidden}
+  .kt-hd{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 17px;font-weight:800}
+  .kt-hd strong{font-size:2rem;color:var(--c);font-variant-numeric:tabular-nums}
+  .kt-hd i{position:absolute;left:0;bottom:0;height:7px;width:calc(var(--p,100) * 1%);background:var(--c)}
+  .kt.ok{--c:var(--ok-ink)}
+  .kt:has(.kt-hd.kraj){--c:#fb923c}
+  .kt:has(.kt-hd.hitno){--c:var(--bad-ink)}
+  .kt:not(.ok):not(.zak) .kt-hd.hitno .kt-st{font-size:0}
+  .kt:not(.ok):not(.zak) .kt-hd.hitno .kt-st::after{content:'Požurite!';font-size:1rem}
+  .kt.zak.zak{--c:var(--muted)}
+  .kt.zak .kt-hd i{display:none}
+  .kt-tijelo{padding:14px}
+  .kt-tijelo textarea{box-sizing:border-box;width:100%;margin:0}
+  .kt-btn{display:block;width:100%;margin:12px 0 0;padding:15px;font-size:1.15rem}
+  .kt-uputa{color:var(--muted);text-align:center;margin:8px 0 0}
+  .kt-odg{text-align:center;padding:14px;border-radius:14px;background:var(--bg2);white-space:pre-wrap;overflow-wrap:anywhere}
+  .kt-odg small{display:block;color:var(--muted);margin-bottom:4px}
+  .kt-odg b{font-size:1.6rem}
+  .kt-odg b.nema{color:var(--muted)}
 </style>
 
 
@@ -2412,33 +2436,28 @@ function pokreniEkipu(){
     const jePovezi = !!(pTrenutno && pTrenutno.povezi);
     const jeDva = !!(pTrenutno && pTrenutno.dva);
     const jeTri = !!(pTrenutno && pTrenutno.tri);
-    const pitUc = (jeUcenik(mojaBoja) && pTrenutno) ? `<div class="pitanje-ucenik">${pTrenutno.tekst}</div>` : '';
+    const pitUc = pTrenutno ? `<div class="pitanje-ucenik">${pTrenutno.tekst}</div>` : '';
     odgovoriRef.doc(docId).get().then(snap=>{
       const poslato = snap.exists;
       const istekao = jeIstekloVrijeme(stanje);
       if(istekao) uIzmjeni = null;
-      const zakljucanHtml = `${poslato ? `<div class="poslato">✅ Odgovor poslan</div>${mojOdgovorHtml(snap)}` : ''}
-           <div class="poslato" style="color:var(--bad-ink)">⏰ Vrijeme je isteklo — ${poslato ? 'izmjene' : 'slanje odgovora'} više nije moguće</div>`;
-      const staviznak = jePovezi ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši 4 pojma odvojena zarezom</p>` :
-        jeDva ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši dva odgovora odvojena zarezom</p>` :
-        jeTri ? `<p style="color:var(--muted);text-align:center;margin:8px 0 0">Upiši tri odgovora odvojena zarezom</p>` : '';
-      app.innerHTML = `<div class="wrap">${bedz()}
-        <div class="oznaka-red">
-          <span class="oznaka-krug">${krug}. Krug</span>
-          <span class="oznaka-pitanje">Pitanje ${brojUKrugu} / ${poKrugu}</span>
-          ${jePovezi ? `<span class="oznaka-tip">Poveži: 4 pojma</span>` : ''}
-          ${jeDva ? `<span class="oznaka-tip">Dva odgovora</span>` : ''}
-          ${jeTri ? `<span class="oznaka-tip">Tri odgovora</span>` : ''}
-        </div>
-        ${pitUc}
-        ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` :
-          stanje.timerPauzaSekunde ? `<div class="timer" style="color:var(--muted)">⏸ Pauzirano</div>` : ''}
-        ${istekao ? zakljucanHtml : poslato ? `<div class="poslato">✅ Odgovor poslan</div>${mojOdgovorHtml(snap)}
-           <div class="btnrow" style="justify-content:center"><button class="btn" id="izmijeniBtn">✏️ Izmijeni odgovor</button></div>` :
-          `<textarea id="odgTxt" rows="3" placeholder="Upiši odgovor...">${escapeHtml(nacrti[docId] || '')}</textarea>
-           ${staviznak}
-           <div id="greskaSlanje" style="color:var(--bad-ink);text-align:center;margin-top:8px;display:none">Greška pri slanju, pokušaj ponovo.</div>
-           <div class="btnrow" style="justify-content:center"><button class="btn success" id="posaljiBtn">Pošalji odgovor</button></div>`}
+      const odgKartica = snap => `<div class="kt-odg"><small>Vaš odgovor</small><b${snap.exists ? '' : ' class="nema"'}>${snap.exists ? escapeHtml(snap.data().tekst) : 'Nije poslan'}</b></div>`;
+      const uputa = jePovezi ? '4 pojma, odvojena zarezom' : jeDva ? 'Dva odgovora, odvojena zarezom' : jeTri ? 'Tri odgovora, odvojena zarezom' : '';
+      const staviznak = uputa ? `<p class="kt-uputa">${uputa}</p>` : '';
+      const vrstaKrug = `<div class="kt-krug">${krug}. krug, pitanje ${brojUKrugu}/${poKrugu}</div>`;
+      // zaglavlje kartice: status + vrijeme + traka (pokreniTimerPrikaz mu dodaje klase kraj/hitno i --p)
+      const kartica = (vrsta, status, tijelo) => {
+        const pauza = !stanje.timerKraj && stanje.timerPauzaSekunde!=null;
+        const vrijeme = stanje.timerKraj ? '<strong id="timerNum"></strong>' : `<strong>${fmtT(pauza ? stanje.timerPauzaSekunde : stanje.timerSekunde)}</strong>`;
+        return `<div class="kt ${vrsta}"><div class="kt-hd"><span class="kt-st">${pauza && vrsta!=='zak' ? '⏸ Pauza' : status}</span>${vrijeme}<i></i></div><div class="kt-tijelo">${tijelo}</div></div>`;
+      };
+      app.innerHTML = `<div class="wrap">${bedz()}${vrstaKrug}${pitUc}
+        ${istekao ? kartica('zak', '🔒 Zaključano', odgKartica(snap)) :
+          poslato ? kartica('ok', '✓ Poslano', `${odgKartica(snap)}<button class="btn kt-btn" id="izmijeniBtn">Izmijeni</button>`) :
+          kartica('', 'Vaš odgovor', `<textarea id="odgTxt" rows="3" placeholder="Upiši odgovor...">${escapeHtml(nacrti[docId] || '')}</textarea>
+            ${staviznak}
+            <div id="greskaSlanje" style="color:var(--bad-ink);text-align:center;margin-top:8px;display:none">Greška pri slanju, pokušaj ponovo.</div>
+            <button class="btn success kt-btn" id="posaljiBtn">Pošalji</button>`)}
       </div>`;
       if(stanje.timerKraj) pokreniTimerPrikaz(stanje.timerKraj, 'timerNum');
       vezistiPromjenuBoje();
@@ -2467,17 +2486,11 @@ function pokreniEkipu(){
         const izmBtn = document.getElementById('izmijeniBtn');
         if(izmBtn) setTimeout(()=>{ if(uIzmjeni===docId && izmBtn.isConnected) izmBtn.click(); }, 0);
         if(izmBtn) izmBtn.onclick = ()=>{
-          app.innerHTML = `<div class="wrap">${bedz()}
-            <div class="oznaka-red">
-              <span class="oznaka-krug">${krug}. Krug</span>
-              <span class="oznaka-pitanje">Pitanje ${brojUKrugu} / ${poKrugu}</span>
-            </div>
-            ${pitUc}
-            ${stanje.timerKraj ? `<div class="timer">⏱ <span id="timerNum"></span></div>` : ''}
-            <textarea id="odgTxt2" rows="3">${escapeHtml(nacrti['izm_'+docId] !== undefined ? nacrti['izm_'+docId] : snap.data().tekst)}</textarea>
+          app.innerHTML = `<div class="wrap">${bedz()}${vrstaKrug}${pitUc}
+            ${kartica('', 'Izmjena odgovora', `<textarea id="odgTxt2" rows="3">${escapeHtml(nacrti['izm_'+docId] !== undefined ? nacrti['izm_'+docId] : snap.data().tekst)}</textarea>
             ${staviznak}
             <div id="greskaSlanje2" style="color:var(--bad-ink);text-align:center;margin-top:8px;display:none">Greška pri slanju, pokušaj ponovo.</div>
-            <div class="btnrow" style="justify-content:center"><button class="btn success" id="posaljiBtn2">Snimi izmjenu</button></div>
+            <button class="btn success kt-btn" id="posaljiBtn2">Snimi</button>`)}
           </div>`;
           if(stanje.timerKraj) pokreniTimerPrikaz(stanje.timerKraj, 'timerNum');
           vezistiPromjenuBoje();
